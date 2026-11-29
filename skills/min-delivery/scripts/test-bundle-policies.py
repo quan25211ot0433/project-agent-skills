@@ -13,9 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 class ResourceTests(unittest.TestCase):
     def test_local_document_links_resolve(self):
         files = [ROOT / name / 'SKILL.md' for name in
-                 ('min-delivery', 'ship-to-main', 'clean-worktree')]
+                 ('min-delivery', 'ship-to-main', 'clean-worktree', 'plans-linear-sync')]
         files.append(ROOT / 'ship-to-main/references/project-contract.md')
+        files.append(ROOT / 'plans-linear-sync/references/schema-and-mappings.md')
         for document in files:
+            self.assertTrue(document.is_file(), f'missing bundled document: {document}')
             for destination in re.findall(r'\[[^\]]+\]\(([^)]+)\)', document.read_text()):
                 if '://' in destination or destination.startswith('#'):
                     continue
@@ -199,6 +201,78 @@ class PolicyTests(unittest.TestCase):
         ):
             self.assertIn(required, clean_skill, f'clean-worktree/SKILL.md missing token: {required}')
         self.assertNotIn('/Users/', clean_skill)
+
+    def test_plans_linear_sync_skill_sdo_links_and_delivery_hooks(self):
+        for skill_name in ('min-delivery', 'next-step', 'ship-to-main', 'clean-worktree', 'plans-linear-sync'):
+            skill_dir = ROOT / skill_name
+            self.assertTrue(skill_dir.is_dir(), f'missing skill directory: {skill_name}')
+            md_files = sorted(skill_dir.rglob('*.md'))
+            self.assertTrue(md_files, f'no markdown files in {skill_name}')
+            for md_file in md_files:
+                content = md_file.read_text()
+                self.assertNotIn('/Users/', content, f'{md_file} contains literal /Users/ path')
+                self.assertNotIn('/home/', content, f'{md_file} contains literal /home/ path')
+
+        pls_skill_path = ROOT / 'plans-linear-sync/SKILL.md'
+        self.assertTrue(pls_skill_path.is_file(), 'missing plans-linear-sync/SKILL.md')
+        pls_skill = pls_skill_path.read_text()
+        fm_match = re.match(r'\A---\n(.*?)\n---\n', pls_skill, re.DOTALL)
+        self.assertIsNotNone(fm_match, 'plans-linear-sync/SKILL.md missing YAML frontmatter')
+        frontmatter = fm_match.group(1)
+        self.assertLessEqual(len(frontmatter), 1024)
+        self.assertRegex(frontmatter, r'(?m)^name:\s*plans-linear-sync\s*$')
+        desc_match = re.search(r'(?m)^description:\s*"?([^"\n]+)"?\s*$', frontmatter)
+        self.assertIsNotNone(desc_match, 'plans-linear-sync/SKILL.md missing description field')
+        description = desc_match.group(1)
+        self.assertTrue(description.startswith('Use when '), f'SDO description must start with "Use when ": {description}')
+        self.assertLessEqual(len(description), 500)
+
+        pls_links = re.findall(r'\[[^\]]+\]\(([^)]+)\)', pls_skill)
+        self.assertIn('references/schema-and-mappings.md', [link.split('#', 1)[0] for link in pls_links])
+        for token in (
+            '--local-only',
+            'includeArchived',
+            'LINEAR_API_KEY',
+            '--workspace-dir',
+            '--all',
+            'install_skill.py',
+            'mcp-plan',
+            'mcp-verify',
+            '$PARENT_UUID:',
+            'save_issue',
+            'save_comment',
+            'list_issues',
+            'list_issue_statuses',
+        ):
+            self.assertIn(token, pls_skill, f'plans-linear-sync/SKILL.md missing token: {token}')
+
+        schema_ref_path = ROOT / 'plans-linear-sync/references/schema-and-mappings.md'
+        self.assertTrue(schema_ref_path.is_file(), 'missing plans-linear-sync/references/schema-and-mappings.md')
+        schema_ref = schema_ref_path.read_text()
+        for token in (
+            '.agents/plans-linear.json',
+            '.agents/plans-linear-seed.json',
+            '<!-- plans-linear:start -->',
+            '<!-- plans-linear:end -->',
+            '<!-- plans-linear-sync:v1',
+            '<!-- plans-linear-receipt:v1',
+            'CONFLICT_AMBIGUOUS_BINDING',
+            'CONFLICT_INCOMPLETE_SNAPSHOT',
+        ):
+            self.assertIn(token, schema_ref, f'schema-and-mappings.md missing token: {token}')
+
+        for hook_owner in ('min-delivery', 'ship-to-main'):
+            hook_doc = (ROOT / hook_owner / 'SKILL.md').read_text()
+            self.assertNotIn('../plans-linear-sync', hook_doc,
+                             f'{hook_owner}/SKILL.md must not link relatively to ../plans-linear-sync')
+            for required in (
+                '.agents/plans-linear.json',
+                '.agents/skills/plans-linear-sync/scripts/sync_plans_linear.py',
+                '--plan',
+                'LINEAR_SYNC_SKIPPED',
+                'delivery-ledger.md',
+            ):
+                self.assertIn(required, hook_doc, f'{hook_owner}/SKILL.md missing hook token: {required}')
 
 
 if __name__ == '__main__':

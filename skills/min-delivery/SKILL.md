@@ -491,6 +491,16 @@ artifact tool when available. For authorized merge, verify current head,
 readiness, and post-merge CI through the selected shipping owner. Deployment
 verification is a separate release gate.
 
+When `<worktree-root>/.agents/plans-linear.json` sets `"enabled": true`,
+`.agents/skills/plans-linear-sync/scripts/sync_plans_linear.py` is present, and
+session authority permits external publication (`push+PR` or `merge`; never
+during `--local-only`, `implement-only`, `plan-only`, or read-only modes), run
+scoped `--plan <plan-id>` synchronization (via `LINEAR_API_KEY` `apply` or the
+OAuth `linear` MCP `mcp-plan`/`mcp-verify` flow) at plan start, PR
+creation/`code_complete`, and post-merge closure, logging
+`LINEAR_SYNC_SKIPPED: <reason>` to `delivery-ledger.md` without blocking CI or
+merge if credentials/MCP or Linear are unavailable.
+
 Update only docs owned by changed behavior or durable operational contracts.
 Reconcile plan state, clean up isolated worktrees per the cleanup stage, stop
 owned background processes, and report artifacts, verification, publication/deployment
