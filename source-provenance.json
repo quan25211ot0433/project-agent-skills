@@ -294,7 +294,7 @@
       "path": "skills/clean-worktree/SKILL.md",
       "origin": "inailso/.agents/skills/clean-worktree/SKILL.md",
       "original_sha256": "80de58cdbacccc55161bc984b52e453223879650455ac3736900e5804609e24a",
-      "public_sha256": "f21396664ecf285e6948b2d53eb1894f95f86e7e0ad3497f84b97adddca06fe4",
+      "public_sha256": "5291deb99bfaa358af12b18e498b8758a5310cdfcfb40ac5fca85b946739a6f9",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -333,6 +333,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "32a43e92a142e08362e747f005d9ea81b9e386840b6ae5c024a39b37f418fc6c",
           "description": "Accept empty never-initialized linked-worktree submodule directories and gitignored verification outputs in worktree-preflight.py; batch-reclaim ALREADY_MERGED_CLEAN worktrees upfront in clean-worktree; align ship-to-main and clean-worktree with ci-release.yml push-scope on main."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "f21396664ecf285e6948b2d53eb1894f95f86e7e0ad3497f84b97adddca06fe4",
+          "description": "Align ship-to-main and clean-worktree with pnpm delivery:autopilot, linear MERGE_SHA~1 == PR_BASE_SHA push-scope Stage 6 fast-path, and CWD-safe --retire-mode=auto (--park-on-main) Orca parking."
         }
       ]
     },
@@ -716,7 +721,7 @@
       "path": "skills/ship-to-main/SKILL.md",
       "origin": "inailso/.agents/skills/ship-to-main/SKILL.md",
       "original_sha256": "f6e834575b5cbe3ea942d462365ff986ff4b06ce88f6a36eadf22315579177ea",
-      "public_sha256": "83fc49b3113cda187ae132becd18771a19fb10c0d6398ddbb2a82c6bb1e0e48e",
+      "public_sha256": "d13646984d46663317593e5feab0fa55318a6476f9c4d386e960fe4ffa33d16f",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -799,6 +804,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "6e4c35e11cb968593f4c85dbd39e88a6fd81977cb07c29767220548d2fef00d8",
           "description": "Accept empty never-initialized linked-worktree submodule directories and gitignored verification outputs in worktree-preflight.py; batch-reclaim ALREADY_MERGED_CLEAN worktrees upfront in clean-worktree; align ship-to-main and clean-worktree with ci-release.yml push-scope on main."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "83fc49b3113cda187ae132becd18771a19fb10c0d6398ddbb2a82c6bb1e0e48e",
+          "description": "Align ship-to-main and clean-worktree with pnpm delivery:autopilot, linear MERGE_SHA~1 == PR_BASE_SHA push-scope Stage 6 fast-path, and CWD-safe --retire-mode=auto (--park-on-main) Orca parking."
         }
       ]
     },

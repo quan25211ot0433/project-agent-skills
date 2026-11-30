@@ -199,7 +199,8 @@ Each persistent runner (`inailso-ci-linux` and `inailso-ci-mac`) runs one job at
      ```bash
      node scripts/ci/pr-body-contract.cjs --file <pr-body-file.md>
      ```
-2. **Push & Open/Update PR:**
+2. **Push & Open/Update PR (or run `pnpm delivery:autopilot publish-pr`):**
+   - `pnpm delivery:autopilot publish-pr --worktree <worktree> --session <session> --title "<type>: <summary>" --body-file <pr-body-file.md>` (validates `--track1` vs full `pr-body-contract.cjs`, wakes stopped `inailso-ci-linux` when Custody v2 `preset` permits, pushes `-u origin <branch>`, opens/updates the PR, and watches checks), or manually:
    - `git push -u origin <branch>` (never `--force` unless explicitly instructed; never push directly to `main`).
    - `gh pr create --base main --head <branch> --title "<type>: <summary>" --body-file <pr-body-file.md>` (or `gh pr edit <PR> --body-file <pr-body-file.md>`).
 
@@ -256,7 +257,7 @@ Inspect `gh pr checks <PR>` and follow `docs/deployment/self-hosted-ci-runner-us
    gh run list --commit "$MERGE_SHA" --event push --limit 20 --json databaseId,name,status,conclusion,url
    ```
    - `.github/workflows/ci-release.yml` (`CI · Run all`) auto-triggers on `push` to `main` via its `push-scope` gate job, while individual reusable workflows auto-trigger `push` only on `release` / `release/**`.
-   - **CRITICAL:** An empty `[]` result from `--event push` is **unrun/unverified**, and even an active `CI · Run all` `--event push` run **never** replaces Stage 6 clean-sibling local gates or cumulative `$BASE_MAIN_SHA..$MAIN_SHA` range verification. **Always proceed immediately to Stage 6** before declaring the PR shipped or starting the next queued target.
+   - **CRITICAL:** An empty `[]` result from `--event push` is **unrun/unverified**, and a mere push trigger (`in_progress`) is never completion. On a **linear squash-merge** (`MERGE_SHA~1 == PR_BASE_SHA`) with an active `ci-release.yml` `--event push` run on `$MERGE_SHA`, `pnpm delivery:autopilot merge-and-stage6` watches that clean-runner `push` run to `conclusion: "success"` (+ `inailsopos-maestro.yml --ref main` if POS Maestro flows changed) without provisioning a duplicate `$VERIFY_WT`; whenever `--event push` is `[]`, `$BASE_MAIN_SHA..$MAIN_SHA` spans multiple commits, or a post-merge check fails, **proceed immediately to full Stage 6 clean-sibling `$VERIFY_WT` verification** before declaring the PR shipped or starting the next queued target.
 3. **Preserve Feature Worktree Across Stage 6 Verification:**
    - Capture `BRANCH_HEAD_SHA="$(git -C <worktree> rev-parse HEAD)"` (or `gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid`) and **keep `<worktree>` and local `<branch>` intact on disk** across Stage 5. Never delete the feature worktree before Stage 6 clean-sibling `origin/main` local gates and integrated `main` CI pass; teardown executes once in **Stage 6.3** below.
 
@@ -282,7 +283,7 @@ After **every** Stage 5 merge (or when invoked directly on `main` / `origin/main
   fi
   git merge-base --is-ancestor "${MERGE_SHA:-$MAIN_SHA}" "$MAIN_SHA"
   ```
-- **Track 1 Docs-Only Streamlining:** If the merged change is a Track 1 documentation-only change (modifying only `docs/**`, `*.md`), skip creating the clean sibling worktree, skip `pnpm install`, and skip remote `--ref main` CI dispatch. Verify post-merge documentation contracts directly via `pnpm docs:verify` locally.
+- **Track 1 Docs-Only & Linear Push-CI Streamlining (`pnpm delivery:autopilot merge-and-stage6`):** If the merged change is a Track 1 documentation-only change (modifying only `docs/**`, `*.md`, excluding `AGENTS.md` and `.agents/**`), skip `$VERIFY_WT`, skip `pnpm install`, and verify via `pnpm docs:verify` locally. On a linear squash-merge (`MERGE_SHA~1 == PR_BASE_SHA`) where `gh run list --workflow ci-release.yml --commit "$MERGE_SHA" --event push` already has a run on `$MERGE_SHA`, watch that clean-runner `push` run to `conclusion: "success"` (+ `inailsopos-maestro.yml --ref main` if `apps/InailsoPos` Maestro flows changed) and skip `$VERIFY_WT` + duplicate `pnpm install`, proceeding directly to **Step 3.2** below; if `--event push` returns `[]` (`STAGE6_SIBLING_REQUIRED`), `$BASE_MAIN_SHA..$MAIN_SHA` spans multiple commits, or any post-merge check fails, continue with `$VERIFY_WT` below.
 - **REQUIRED SUB-SKILL:** `superpowers:using-git-worktrees` — choose one explicit,
   owned sibling path outside the primary checkout, recorded in the ledger. An
   existing path is preserved and reported; never reset it or select incrementing
@@ -334,7 +335,8 @@ After **every** Stage 5 merge (or when invoked directly on `main` / `origin/main
   2. **Retire Merged Feature Worktree & Derive Plan Closure (when entered from Stage 5):** Run `python3 .agents/skills/min-delivery/scripts/worktree-preflight.py --worktree "<worktree>"` and preserve on refusal, fetch `origin/main`, and run the non-force provenance-verified closer (or `pnpm worktree:clean --require-merged --target="<worktree>" --delete-remote-branch --json`) from outside `<worktree>` to record a zero-OID CAS `refs/cleanworktree-backups/*` safety ref, purge only allowlisted ephemeral caches + `.worktree-owner.json`, remove `<worktree>` without `--force`, recheck `git worktree list --porcelain`, and delete `<branch>` via CAS `git update-ref -d` + SHA-leased remote delete:
      ```bash
      git fetch origin main
-     node scripts/delivery/close-merged-plan.mjs --branch <branch> --worktree <worktree> --session <session> --delete-remote-branch
+     node scripts/delivery/close-merged-plan.mjs --branch <branch> --worktree <worktree> --session <session> --retire-mode=auto --delete-remote-branch
+     # --retire-mode=auto (--park-on-main) parks <worktree> on detached origin/main + releases custody when caller CWD is inside <worktree>, and removes <worktree> without --force otherwise.
      # Derived closure: pnpm plans:status (node scripts/delivery/resolve-plan-status.mjs) resolves status: code_complete -> completed from merged PR + origin/main ancestry without a standalone post-merge plan-closure PR.
      # Optional explicit file stamp inside an already active clean linked worktree (using --head-sha after local refs/heads/<branch> was retired):
      node scripts/delivery/close-merged-plan.mjs --branch <branch> --head-sha "$BRANCH_HEAD_SHA" --plan <plan-path> --target-worktree <clean-linked-worktree>
@@ -360,7 +362,7 @@ After **every** Stage 5 merge (or when invoked directly on `main` / `origin/main
 
 | Excuse | Reality |
 |---|---|
-| "`gh run list --commit $MERGE_SHA --event push` returned `[]` (0 failing runs) or started a `push-scope` run, so shipping is complete without Stage 6" | `[]` means post-merge `main` is **unrun/unverified**, and even an auto-triggered `ci-release.yml` `push-scope` run never replaces **Stage 6** clean sibling `origin/main` local gates or multi-commit `$BASE_MAIN_SHA..$MAIN_SHA` `workflow_dispatch` verification. Always complete **Stage 6**. |
+| "`gh run list --commit $MERGE_SHA --event push` returned `[]` (0 failing runs) or started a `push-scope` run, so shipping is complete without watching Stage 6" | `[]` means post-merge `main` is **unrun/unverified** (requiring full Stage 6 clean sibling `$VERIFY_WT` + `workflow_dispatch`), and even on a linear merge (`MERGE_SHA~1 == PR_BASE_SHA`) an active `ci-release.yml` `push-scope` run must be watched all the way to `conclusion: "success"` before retirement. |
 | "Post-merge `origin/main` has a tiny 6-line fix and `main` has `protected: false` on GitHub, so I'll just `git push origin HEAD:main`" | Direct pushes to `main` bypass `pr-body-contract.cjs`, independent code review, and PR CI auditability. Always cut `fix/post-merge-<sha>-<slug>` in `"$VERIFY_WT"` and ship via **Stages 2–5** unless the operator explicitly instructs a direct `main` push. |
 | "I'll run `git checkout main && git pull origin main` in `<primary-checkout>` (or create a worktree nested inside it without `pnpm install --frozen-lockfile`)" | Pulling into a dirty primary checkout risks clobbering uncommitted work, and nesting a worktree without `pnpm install --frozen-lockfile` leaks ancestor `node_modules`. Always use a clean sibling worktree outside the primary checkout and run `pnpm -C "$VERIFY_WT" install --frozen-lockfile`. |
 | "`pnpm local:ci` or unit tests passed locally, so I can `gh pr merge` while GitHub checks are red or `0` checks ran" | Private repository settings may not block red or unrun merges at the API layer. Never merge until `>= 1` required GitHub workflow on `HEAD_SHA` executes and finishes `success` (dispatching `workflow_dispatch` on `--ref <branch>` in **Stage 4** when `gh pr checks` is empty). |
