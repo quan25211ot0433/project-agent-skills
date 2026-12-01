@@ -234,9 +234,12 @@ instead of creating another. Neither creates a new worktree when already isolate
 a dedicated feature worktree or when explicitly instructed to work in place. Both preserve
 the isolated worktree directory and local branch on disk until verified PR merge and post-merge checks (or explicit closure/quarantine) authorize teardown.
 Do not create outer chats or change global models/defaults/permissions. Composed
-defaults do not authorize additional effects such as issue creation, version
-changes, social posts, or wiki publication. Preserve project-required docs and
-journal work and explicit user requests.
+defaults do not authorize additional effects such as version changes, social posts,
+or wiki publication. Controller-owned Linear `[Report]` session tracking runs by
+default on executable runs (`--no-report` to opt out, `--new-report` to force a fresh
+parent, skipped on read-only `check`; see [linear-session-report.md](references/linear-session-report.md))
+without altering the Git/deployment authority ladder above. Preserve project-required
+docs and journal work and explicit user requests.
 
 For `check`, do not spawn delivery agents or mutate files. Distinguish role
 files on disk from callable roles, and exposed capability from proven execution.
@@ -256,6 +259,11 @@ Apply these stop points to every composed owner before execution:
   unrestricted shipping owner that mandates merge. Preserves the isolated worktree
   directory and branch intact on disk for PR review and iteration; never removes
   the worktree upon PR creation or green PR CI.
+- `--no-report`: opt out of Linear `[Report]` parent and sub-issue session tracking
+  for the run (`check` mode skips reporting automatically).
+- `--new-report`: force creation of a new `[Report]` parent issue instead of reusing
+  an existing open session binding on `resume` / `/next-step` (linking `relatedTo`
+  when a prior `[Report]` issue exists).
 - Default: complete the authorized route under Preserve the boundary above.
   Merge and deployment still require authorization from the active task/session;
   neither a guide, a skill default, nor green CI creates that authority.
@@ -572,6 +580,20 @@ Before removing the worktree directory via `close-merged-plan.mjs`, execute thes
 - Blocked / Interrupted execution: If execution halts due to a failure or blocker, preserve
   the worktree intact for debugging and resume.
 
+## Linear `[Report]` session tracking
+
+For every executable `min-delivery` run (unless `--no-report` is passed or the
+route is read-only `check`), maintain a controller-owned Linear `[Report]` parent
+issue and `[Report][Step NN]`, `[Report][Blocker]`, and `[Report][Next Step]`
+sub-issues at the four bounded checkpoints (`prepare init`, `prepare step`,
+`prepare blocker`, `prepare finalize`, plus `prepare rebind` across worktree
+creation) via `python3 -B "$MIN_DELIVERY_SKILL"/scripts/linear-session-report.py`
+and [linear-session-report.md](references/linear-session-report.md). Resolve
+`Linear Report Target:` from `<worktree-root>/docs/min-delivery.md` (or
+`--linear-team` / `--linear-project`), reuse open session bindings on `resume`
+unless `--new-report` is supplied, and pass `--allow-degraded` so tracker or
+credential failures never block local implementation, verification, or CI.
+
 ## Required final report
 
 Successful intermediate CLI phases use the progress report above and continue.
@@ -591,6 +613,7 @@ commands, counts, revisions, or completed work.
 - **Publication:** separate commit, push/PR, merge/post-merge CI, and deployment
   states with identifiers or not-authorized/opt-out/not-applicable.
 - **Worktree:** removed (<path>, merged branch retired with backup ref <ref> or branch retained as <branch>), preserved (<reason>), or not applicable.
+- **Linear report:** `<INA-XXXX / URL>` (with step/blocker/next-step summary), `skipped (--no-report | check | no_linear_target)`, or `degraded (<sanitized reason>; local state saved)`.
 - **Risks/limitations:** actual gaps and residual risks, including missing skills,
   models, services, or verification capabilities.
 - **Next steps:** required versus optional actions, each with owner and

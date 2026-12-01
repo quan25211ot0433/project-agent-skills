@@ -220,6 +220,14 @@ $min-delivery --no-follow-up --local-only
 Fix the admin filter bug and stop after this task's verification.
 ```
 
+Executable runs also maintain a controller-owned Linear `[Report]` parent issue
+and `[Report][Step NN]`, `[Report][Blocker]`, and `[Report][Next Step]`
+sub-issues when `Linear Report Target:` (or `--linear-team`) is configured (see
+[Linear session tracking](references/linear-session-report.md)). Pass
+`--no-report` to disable session reporting on a run, or `--new-report` on
+`resume` / `/next-step` to create a fresh `[Report]` parent instead of reusing
+the open session binding (`check` skips reporting automatically).
+
 For an existing PR, supply its real number/URL or accessible attachment:
 
 ```text

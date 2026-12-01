@@ -274,6 +274,29 @@ class PolicyTests(unittest.TestCase):
             ):
                 self.assertIn(required, hook_doc, f'{hook_owner}/SKILL.md missing hook token: {required}')
 
+    def test_linear_session_report_contract(self):
+        skill = (ROOT / 'min-delivery/SKILL.md').read_text()
+        for phrase in ('references/linear-session-report.md', '[Report]', '--no-report',
+                       '--new-report', 'linear-session-report.py', 'Linear report:'):
+            self.assertIn(phrase, skill, f'min-delivery/SKILL.md missing {phrase}')
+        ref = (ROOT / 'min-delivery/references/linear-session-report.md').read_text()
+        for phrase in ('Linear Report Target:', 'prepare init', 'prepare step',
+                       'prepare blocker', 'prepare finalize', 'prepare rebind',
+                       '--allow-degraded', 'controller-owned'):
+            self.assertIn(phrase, ref, f'linear-session-report.md missing {phrase}')
+        self.assertNotIn('/Users/', ref)
+        self.assertNotIn('/home/', ref)
+        readme = (ROOT / 'min-delivery/README.md').read_text()
+        for phrase in ('--no-report', '--new-report', '[Report]'):
+            self.assertIn(phrase, readme, f'min-delivery/README.md missing {phrase}')
+        data = json.loads((ROOT / 'min-delivery/evals/evals.json').read_text())
+        cases = {case['id']: case for case in data['evals']}
+        for case_id in ('linear-report-session-lifecycle',
+                        'linear-report-opt-out-and-check',
+                        'linear-report-resume-reuse'):
+            self.assertIn(case_id, cases)
+            self.assertTrue(cases[case_id]['assertions'])
+
 
 if __name__ == '__main__':
     unittest.main()

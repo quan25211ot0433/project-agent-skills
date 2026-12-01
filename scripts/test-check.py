@@ -74,6 +74,7 @@ class CheckTests(unittest.TestCase):
             'skills/min-delivery/scripts/test-sync-installations.py',
             'skills/min-delivery/scripts/test-bundle-policies.py',
             'skills/min-delivery/scripts/test-worktree-preflight.py',
+            'skills/min-delivery/scripts/test-linear-session-report.py',
             'scripts/test-check.py',
             'scripts/test-portable-bundles.py',
             'skills/plans-linear-sync/scripts/test-plans-linear-discovery.py',
