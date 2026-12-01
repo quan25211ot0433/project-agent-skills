@@ -410,6 +410,7 @@ def normalize_snapshot_dict(
     meta = {
         'schema_version': int(data.get('schema_version', 1)) if isinstance(data.get('schema_version'), int) else 1,
         'include_archived': bool(data.get('include_archived', data.get('includeArchived', False))),
+        'project_exists': bool(data.get('project_exists', True)),
         'team': dict(data['team']) if isinstance(data.get('team'), Mapping) else {},
         'project': dict(data['project']) if isinstance(data.get('project'), Mapping) else {},
     }
@@ -523,13 +524,16 @@ class LinearGraphQLClient:
 
         raise LinearGraphQLError('Linear GraphQL retries exhausted', api_key=self._api_key)
 
-    def fetch_known_projects(self, team_key: str) -> dict[str, dict[str, Any]]:
-        """Query team, workflow states, and all paginated projects for team_key."""
+    def fetch_team_context(
+        self,
+        team_key: str,
+    ) -> tuple[dict[str, str], list[dict[str, str]], dict[str, dict[str, Any]]]:
+        """Query team metadata, workflow states, and all paginated projects keyed by lower-case name."""
         cursor: str | None = None
         seen_cursors: set[str] = set()
         team_meta: dict[str, str] | None = None
         workflow_states: list[dict[str, str]] = []
-        projects_by_name: dict[str, dict[str, Any]] = {}
+        projects_by_lower: dict[str, dict[str, Any]] = {}
 
         while True:
             data = self._execute(_TEAM_PROJECTS_QUERY, {'teamKey': team_key, 'cursor': cursor})
@@ -561,7 +565,7 @@ class LinearGraphQLClient:
                 name = str(proj.get('name') or '').strip()
                 if not name:
                     continue
-                projects_by_name[name] = {
+                projects_by_lower[name.lower()] = {
                     'id': str(proj.get('id') or ''),
                     'name': name,
                     'slugId': str(proj.get('slugId') or ''),
@@ -582,7 +586,13 @@ class LinearGraphQLClient:
             seen_cursors.add(end_cursor)
             cursor = end_cursor
 
-        return projects_by_name
+        assert team_meta is not None
+        return team_meta, workflow_states, projects_by_lower
+
+    def fetch_known_projects(self, team_key: str) -> dict[str, dict[str, Any]]:
+        """Query team, workflow states, and all paginated projects for team_key."""
+        _team_meta, _workflow_states, projects_by_lower = self.fetch_team_context(team_key)
+        return {info['name']: info for info in projects_by_lower.values()}
 
     def fetch_project_snapshot(self, team_key: str, project_name: str) -> dict[str, Any]:
         """Paginate all issues (includeArchived: true) for project_name into a v1 snapshot."""
@@ -698,6 +708,7 @@ class LinearGraphQLClient:
             'schema_version': 1,
             'complete': True,
             'include_archived': True,
+            'project_exists': bool(project_meta['id']),
             'team': team_meta,
             'project': project_meta,
             'workflow_states': workflow_states,
@@ -705,7 +716,7 @@ class LinearGraphQLClient:
         }
 
     def create_project(self, team_id: str, project_name: str) -> dict[str, str]:
-        """Create a missing Linear project when explicitly authorized via --create-missing-project."""
+        """Create a missing Linear project when explicitly authorized via --create-missing-projects."""
         data = self._execute(
             _PROJECT_CREATE_MUTATION,
             {'input': {'name': project_name, 'teamIds': [team_id]}},
@@ -720,7 +731,31 @@ class LinearGraphQLClient:
         return {
             'id': str(proj['id']),
             'name': str(proj.get('name') or project_name),
+            'slugId': str(proj.get('slugId') or ''),
         }
+
+    def ensure_project(self, team_key: str, project_name: str) -> tuple[dict[str, Any], bool]:
+        """Ensure project_name exists in team_key (case-insensitive), returning (project_meta, created_bool)."""
+        cleaned_name = (project_name or '').strip()
+        if not cleaned_name:
+            raise LinearGraphQLError('Linear project name must be a non-empty string', api_key=self._api_key)
+        team_meta, _workflow_states, projects_by_lower = self.fetch_team_context(team_key)
+        existing = projects_by_lower.get(cleaned_name.lower())
+        if existing is not None and existing.get('id'):
+            return (
+                {
+                    'id': str(existing['id']),
+                    'name': str(existing['name']),
+                    'slugId': str(existing.get('slugId') or ''),
+                    'team': dict(team_meta),
+                },
+                False,
+            )
+        team_id = str(team_meta.get('id') or '').strip()
+        if not team_id:
+            raise LinearGraphQLError(f'Linear team {team_key!r} missing id', api_key=self._api_key)
+        created = self.create_project(team_id, cleaned_name)
+        return ({**created, 'team': dict(team_meta)}, True)
 
     def apply_sync_plan(
         self,

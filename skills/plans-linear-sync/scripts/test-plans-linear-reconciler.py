@@ -40,6 +40,7 @@ class FakePlan:
     criteria_total: int
     summary_line: str
     phases: tuple[FakePhase, ...] = ()
+    parent_only: bool = False
 
 
 WORKFLOW_STATES = (
@@ -67,6 +68,7 @@ def _make_plan(
     criteria_total: int = 4,
     summary_line: str = 'Implement pure reconciler',
     phases: tuple[FakePhase, ...] = (),
+    parent_only: bool = False,
 ) -> FakePlan:
     return FakePlan(
         repo_key=REPO_KEY,
@@ -85,6 +87,7 @@ def _make_plan(
         criteria_total=criteria_total,
         summary_line=summary_line,
         phases=phases,
+        parent_only=parent_only,
     )
 
 
@@ -799,6 +802,187 @@ class ReconcilerTests(unittest.TestCase):
         )
         self.assertEqual(recovered.conflicts, ())
         self.assertEqual([a.kind for a in recovered.actions], ['update', 'update', 'update'])
+
+    def test_parent_only_plan_rolls_up_phases_without_creating_child_issues(self):
+        screen_ph_1 = FakePhase(
+            phase_id='phase-01-spec',
+            phase_num='01',
+            title='Spec',
+            rel_path='plans/active/260729-0710-s001-license-setup/phase-01-spec.md',
+            effective_status='completed',
+            tasks_checked=2,
+            tasks_total=2,
+            summary_line='Spec complete',
+        )
+        screen_ph_2_prog = FakePhase(
+            phase_id='phase-02-ui',
+            phase_num='02',
+            title='UI',
+            rel_path='plans/active/260729-0710-s001-license-setup/phase-02-ui.md',
+            effective_status='in_progress',
+            tasks_checked=1,
+            tasks_total=2,
+            summary_line='Wire screen',
+        )
+        screen_plan = _make_plan(
+            plan_id='260729-0710-s001-license-setup',
+            title='S001 License Setup Migration',
+            effective_status='in_progress',
+            phases=(screen_ph_1, screen_ph_2_prog),
+            parent_only=True,
+        )
+
+        core_ph_1 = FakePhase(
+            phase_id='phase-01-db',
+            phase_num='01',
+            title='Database',
+            rel_path='plans/active/260729-1136-core-arch/phase-01-db.md',
+            effective_status='completed',
+            tasks_checked=3,
+            tasks_total=3,
+            summary_line='Schema ready',
+        )
+        core_ph_2 = FakePhase(
+            phase_id='phase-02-api',
+            phase_num='02',
+            title='API',
+            rel_path='plans/active/260729-1136-core-arch/phase-02-api.md',
+            effective_status='in_progress',
+            tasks_checked=1,
+            tasks_total=4,
+            summary_line='Build endpoints',
+        )
+        core_plan = _make_plan(
+            plan_id='260729-1136-core-arch',
+            title='Core Architecture',
+            effective_status='in_progress',
+            phases=(core_ph_1, core_ph_2),
+            parent_only=False,
+        )
+
+        # First run on mixed batch: screen plan -> 1 create_parent + 0 create_child;
+        # core plan -> 1 create_parent + 2 create_child
+        first = reconciler.reconcile_project(
+            repo_key='minduc2020/hqPosAppV2',
+            project='hqposappv2',
+            team_key='INA',
+            plans=[screen_plan, core_plan],
+            live_issues=(),
+            workflow_states=WORKFLOW_STATES,
+            snapshot_complete=True,
+        )
+        self.assertEqual(first.conflicts, ())
+        screen_actions = [a for a in first.actions if a.plan_id == screen_plan.plan_id]
+        core_actions = [a for a in first.actions if a.plan_id == core_plan.plan_id]
+        self.assertEqual([a.kind for a in screen_actions], ['create_parent'])
+        self.assertEqual(
+            [a.kind for a in core_actions],
+            ['create_parent', 'create_child', 'create_child'],
+        )
+        self.assertIn('* **Phases:** `1/2 completed`', screen_actions[0].description)
+        desc_lines = screen_actions[0].description.splitlines()
+        lifecycle_idx = next(i for i, ln in enumerate(desc_lines) if '**Lifecycle:**' in ln)
+        self.assertEqual(desc_lines[lifecycle_idx + 1], '* **Phases:** `1/2 completed`')
+        self.assertNotIn('**Phases:**', core_actions[0].description)
+
+        # Empty-phases parent_only plan omits * **Phases:** line cleanly
+        empty_phase_screen = _make_plan(
+            plan_id='260729-0711-s002-empty',
+            title='S002 Empty Phases',
+            effective_status='pending',
+            phases=(),
+            parent_only=True,
+        )
+        self.assertNotIn(
+            '**Phases:**',
+            '\n'.join(reconciler._render_plan_fence_body(empty_phase_screen)),
+        )
+
+        # Second run with created issues -> 0 actions (strict idempotency)
+        live_after_first = _apply_sync_plan_to_live([], first)
+        second = reconciler.reconcile_project(
+            repo_key='minduc2020/hqPosAppV2',
+            project='hqposappv2',
+            team_key='INA',
+            plans=[screen_plan, core_plan],
+            live_issues=live_after_first,
+            workflow_states=WORKFLOW_STATES,
+            snapshot_complete=True,
+        )
+        self.assertEqual(second.actions, ())
+        self.assertEqual(second.conflicts, ())
+        self.assertEqual(
+            set(second.noop_keys),
+            {
+                '260729-0710-s001-license-setup#root',
+                '260729-1136-core-arch#root',
+                '260729-1136-core-arch#phase-01-db',
+                '260729-1136-core-arch#phase-02-api',
+            },
+        )
+
+        # Advancing screen plan's second phase to completed updates ONLY screen parent fence -> 2/2 completed
+        screen_ph_2_done = FakePhase(
+            phase_id='phase-02-ui',
+            phase_num='02',
+            title='UI',
+            rel_path='plans/active/260729-0710-s001-license-setup/phase-02-ui.md',
+            effective_status='completed',
+            tasks_checked=2,
+            tasks_total=2,
+            summary_line='UI complete',
+        )
+        screen_plan_advanced = _make_plan(
+            plan_id='260729-0710-s001-license-setup',
+            title='S001 License Setup Migration',
+            effective_status='in_progress',
+            phases=(screen_ph_1, screen_ph_2_done),
+            parent_only=True,
+        )
+        third = reconciler.reconcile_project(
+            repo_key='minduc2020/hqPosAppV2',
+            project='hqposappv2',
+            team_key='INA',
+            plans=[screen_plan_advanced, core_plan],
+            live_issues=live_after_first,
+            workflow_states=WORKFLOW_STATES,
+            snapshot_complete=True,
+        )
+        self.assertEqual(third.conflicts, ())
+        self.assertEqual(len(third.actions), 1)
+        upd = third.actions[0]
+        self.assertEqual(upd.kind, 'update')
+        self.assertEqual(upd.key, '260729-0710-s001-license-setup#root')
+        self.assertIn('* **Phases:** `2/2 completed`', upd.description)
+        self.assertNotIn('1/2 completed', upd.description)
+
+        # Fourth run after applying parent rollup update (even with a manual child issue under parent) -> 0 actions
+        live_after_third = _apply_sync_plan_to_live(live_after_first, third)
+        screen_parent_issue = next(
+            iss for iss in live_after_third if iss.title.endswith('(260729-0710-s001-license-setup)')
+        )
+        manual_child = reconciler.LinearIssue(
+            id='uuid-manual-child',
+            identifier='INA-9999',
+            title='[Phase 01] Spec (260729-0710-s001-license-setup)',
+            description='Manual sub-issue note',
+            state_id='st-backlog',
+            state_name='Backlog',
+            state_type='backlog',
+            parent_id=screen_parent_issue.id,
+        )
+        fourth = reconciler.reconcile_project(
+            repo_key='minduc2020/hqPosAppV2',
+            project='hqposappv2',
+            team_key='INA',
+            plans=[screen_plan_advanced, core_plan],
+            live_issues=[*live_after_third, manual_child],
+            workflow_states=WORKFLOW_STATES,
+            snapshot_complete=True,
+        )
+        self.assertEqual(fourth.actions, ())
+        self.assertEqual(fourth.conflicts, ())
+        self.assertEqual(fourth.preserved_unmapped_ids, ('INA-9999',))
 
 
 if __name__ == '__main__':

@@ -217,6 +217,34 @@ def _initial_priority(plan: Any, phase: Any = None) -> int:
     return _PRIORITY_MAP.get(code, 0)
 
 
+def _render_plan_fence_body(plan: Any) -> list[str]:
+    """Render canonical Markdown bullet lines inside a root plan's description fence."""
+    branch = getattr(plan, 'branch', '') or ''
+    pr_number = getattr(plan, 'pr_number', None)
+    summary_line = getattr(plan, 'summary_line', '') or ''
+    phases = tuple(getattr(plan, 'phases', ()) or ())
+    body_lines = [
+        f'- **Source:** `{plan.rel_path}`',
+        (
+            f'- **Lifecycle:** `{plan.effective_status}` | '
+            f'**Tasks:** `{plan.tasks_checked}/{plan.tasks_total}` | '
+            f'**Acceptance:** `{plan.criteria_checked}/{plan.criteria_total}`'
+        ),
+    ]
+    if bool(getattr(plan, 'parent_only', False)) and phases:
+        done_phases = sum(1 for ph in phases if ph.effective_status == 'completed')
+        body_lines.append(f'* **Phases:** `{done_phases}/{len(phases)} completed`')
+    if branch and pr_number is not None:
+        body_lines.append(f'- **Branch / PR:** `{branch}` | PR `#{pr_number}`')
+    elif branch:
+        body_lines.append(f'- **Branch:** `{branch}`')
+    elif pr_number is not None:
+        body_lines.append(f'- **PR:** `#{pr_number}`')
+    if summary_line:
+        body_lines.append(f'- **Summary / Next:** {summary_line}')
+    return body_lines
+
+
 def _build_item_spec(
     repo_key: str,
     plan: Any,
@@ -228,7 +256,9 @@ def _build_item_spec(
         branch = getattr(plan, 'branch', '') or ''
         pr_number = getattr(plan, 'pr_number', None)
         summary_line = getattr(plan, 'summary_line', '') or ''
-        digest = compute_sync_digest({
+        phases = tuple(getattr(plan, 'phases', ()) or ())
+        body_lines = _render_plan_fence_body(plan)
+        digest_payload: dict[str, Any] = {
             'effective_status': plan.effective_status,
             'rel_path': plan.rel_path,
             'tasks_checked': int(plan.tasks_checked),
@@ -238,23 +268,11 @@ def _build_item_spec(
             'branch': branch,
             'pr_number': pr_number,
             'summary_line': summary_line,
-        })
-        body_lines = [
-            f'- **Source:** `{plan.rel_path}`',
-            (
-                f'- **Lifecycle:** `{plan.effective_status}` | '
-                f'**Tasks:** `{plan.tasks_checked}/{plan.tasks_total}` | '
-                f'**Acceptance:** `{plan.criteria_checked}/{plan.criteria_total}`'
-            ),
-        ]
-        if branch and pr_number is not None:
-            body_lines.append(f'- **Branch / PR:** `{branch}` | PR `#{pr_number}`')
-        elif branch:
-            body_lines.append(f'- **Branch:** `{branch}`')
-        elif pr_number is not None:
-            body_lines.append(f'- **PR:** `#{pr_number}`')
-        if summary_line:
-            body_lines.append(f'- **Summary / Next:** {summary_line}')
+        }
+        if bool(getattr(plan, 'parent_only', False)) and phases:
+            done_phases = sum(1 for ph in phases if ph.effective_status == 'completed')
+            digest_payload['phases_rollup'] = f'{done_phases}/{len(phases)} completed'
+        digest = compute_sync_digest(digest_payload)
         marker = {'repo': repo_key, 'plan': plan.plan_id, 'phase': 'root', 'digest': digest}
         return desired_title, digest, marker, body_lines, plan.effective_status
 
@@ -361,8 +379,9 @@ def reconcile_project(
     items: list[tuple[Any, Any | None, str, str]] = []
     for plan in plans:
         items.append((plan, None, f'{plan.plan_id}#root', 'root'))
-        for phase in getattr(plan, 'phases', ()):
-            items.append((plan, phase, f'{plan.plan_id}#{phase.phase_id}', phase.phase_id))
+        if not bool(getattr(plan, 'parent_only', False)):
+            for phase in getattr(plan, 'phases', ()):
+                items.append((plan, phase, f'{plan.plan_id}#{phase.phase_id}', phase.phase_id))
 
     bound_idx_by_key: dict[str, int] = {}
     ambiguous_keys: set[str] = set()
@@ -441,7 +460,12 @@ def reconcile_project(
 
     # Pass 3B — Tier 3: child phases under an already-bound parent_issue
     for plan, phase, key, phase_id in items:
-        if phase is None or key in bound_idx_by_key or key in ambiguous_keys:
+        if (
+            phase is None
+            or bool(getattr(plan, 'parent_only', False))
+            or key in bound_idx_by_key
+            or key in ambiguous_keys
+        ):
             continue
         root_key = f'{plan.plan_id}#root'
         if root_key not in bound_idx_by_key:

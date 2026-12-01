@@ -6,7 +6,9 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -16,15 +18,19 @@ import plan_scanner  # noqa: E402
 @dataclass(frozen=True)
 class FakeConfig:
     repo_key: str = 'quan25211ot0433/monorepoInailsokit'
+    project: str = 'inailso'
     plan_dirs: tuple[str, ...] = ('plans/active', 'plans/proposals', 'plans')
     archive_dir: str = 'plans/archive'
     legacy_seed_path: str | None = None
+    plan_filenames: tuple[str, ...] = ('plan.md',)
+    parent_only_plan_globs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class FakeTarget:
     root: Path
     config: FakeConfig
+    is_git_repo: bool = True
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -787,6 +793,233 @@ class PlanScannerTests(unittest.TestCase):
             self.assertEqual(plan.phases[0].title, 'Phase (<redacted-path>)')
             self.assertNotIn('MY_API_KEY=xyz', plan.phases[0].summary_line)
             self.assertNotIn(':p@', plan.phases[0].summary_line)
+
+    def test_root_plan_md_custom_filenames_non_git_and_parent_only_globs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Root-level <plan_dir>/<plan_filename> bundle (nail-shop layout)
+            nail = self._init_repo(Path(tmp) / 'nail-shop')
+            (nail / 'plans/active').mkdir(parents=True, exist_ok=True)
+            (nail / 'plans/proposals').mkdir(parents=True, exist_ok=True)
+            (nail / 'plans/plan.md').write_text(
+                '---\n'
+                'title: "Nail Shop Master"\n'
+                'status: in_progress\n'
+                '---\n\n'
+                '- [x] Step A\n'
+                '- [ ] Step B\n',
+                encoding='utf-8',
+            )
+            (nail / 'plans/phase-01-auth.md').write_text(
+                '# Phase 1: Auth\n\n- [x] Done\n',
+                encoding='utf-8',
+            )
+            (nail / 'plans/phase-02-ui.md').write_text(
+                '# Phase 2: UI\n\n- [ ] Open\n',
+                encoding='utf-8',
+            )
+
+            nail_single_dir = plan_scanner.scan_repository_plans(
+                FakeTarget(root=nail, config=FakeConfig(project='nail-shop', plan_dirs=('plans',))),
+                fetch_prs=False,
+            )
+            self.assertEqual(len(nail_single_dir), 1)
+            master = nail_single_dir[0]
+            self.assertEqual(master.plan_id, 'nail-shop-master-plan')
+            self.assertEqual(master.rel_path, 'plans/plan.md')
+            self.assertFalse(master.parent_only)
+            self.assertEqual([ph.phase_id for ph in master.phases], ['phase-01-auth', 'phase-02-ui'])
+            self.assertEqual(
+                [ph.rel_path for ph in master.phases],
+                ['plans/phase-01-auth.md', 'plans/phase-02-ui.md'],
+            )
+
+            # Verify no duplicate scan across ('plans/active', 'plans/proposals', 'plans') and plan_filter support
+            nail_multi_cfg = FakeConfig(
+                project='Nail_Shop',
+                plan_dirs=('plans/active', 'plans/proposals', 'plans'),
+            )
+            nail_multi = plan_scanner.scan_repository_plans(
+                FakeTarget(root=nail, config=nail_multi_cfg),
+                fetch_prs=False,
+            )
+            self.assertEqual([p.plan_id for p in nail_multi], ['nail-shop-master-plan'])
+
+            nail_filtered = plan_scanner.scan_repository_plans(
+                FakeTarget(root=nail, config=nail_multi_cfg),
+                plan_filter='nail-shop-master-plan',
+                fetch_prs=False,
+            )
+            self.assertEqual([p.plan_id for p in nail_filtered], ['nail-shop-master-plan'])
+            self.assertEqual(
+                plan_scanner.scan_repository_plans(
+                    FakeTarget(root=nail, config=nail_multi_cfg),
+                    plan_filter='261201-other',
+                    fetch_prs=False,
+                ),
+                [],
+            )
+
+            # 2 & 3. Custom plan_filenames=('plan.md', 'roadmap.md') + Non-Git target (is_git_repo=False)
+            lab = Path(tmp) / '200lab'
+            (lab / 'plans/261025-1155-learning-roadmap').mkdir(parents=True)
+            (lab / 'plans/261025-1155-learning-roadmap/roadmap.md').write_text(
+                '# 200lab Learning Roadmap\n\n- [x] Module 1\n- [ ] Module 2\n',
+                encoding='utf-8',
+            )
+            (lab / 'plans/261026-both-present').mkdir(parents=True)
+            (lab / 'plans/261026-both-present/plan.md').write_text(
+                '---\n'
+                'title: "Primary Plan Wins"\n'
+                'status: code_complete\n'
+                'branch: feat/non-git-branch\n'
+                'head_sha: 1234567\n'
+                '---\n\n'
+                '## Acceptance Criteria\n'
+                '- [x] Verified\n',
+                encoding='utf-8',
+            )
+            (lab / 'plans/261026-both-present/roadmap.md').write_text(
+                '---\ntitle: "Fallback Ignored"\nstatus: pending\n---\n',
+                encoding='utf-8',
+            )
+
+            lab_cfg = FakeConfig(
+                repo_key='local/200lab',
+                project='200lab',
+                plan_dirs=('plans',),
+                plan_filenames=('plan.md', 'roadmap.md'),
+            )
+            with mock.patch(
+                'plan_scanner.subprocess.run',
+                side_effect=AssertionError('git/gh subprocess must not run when is_git_repo=False'),
+            ):
+                lab_plans = {
+                    p.plan_id: p
+                    for p in plan_scanner.scan_repository_plans(
+                        FakeTarget(root=lab, config=lab_cfg, is_git_repo=False),
+                        fetch_prs=True,
+                    )
+                }
+
+            roadmap_plan = lab_plans['261025-1155-learning-roadmap']
+            self.assertEqual(roadmap_plan.rel_path, 'plans/261025-1155-learning-roadmap/roadmap.md')
+            self.assertEqual(roadmap_plan.title, '200lab Learning Roadmap')
+            self.assertEqual(roadmap_plan.effective_status, 'in_progress')
+
+            both_plan = lab_plans['261026-both-present']
+            self.assertEqual(both_plan.rel_path, 'plans/261026-both-present/plan.md')
+            self.assertEqual(both_plan.title, 'Primary Plan Wins')
+            self.assertEqual(both_plan.declared_status, 'code_complete')
+            self.assertEqual(both_plan.effective_status, 'code_complete')
+            self.assertIsNone(both_plan.pr_number)
+
+            # 4. parent_only_plan_globs=('*-s[0-9][0-9][0-9]-*',) (hqPosAppV2 layout)
+            hq = self._init_repo(Path(tmp) / 'hqpos')
+            s001_dir = self._write_plan(
+                hq,
+                'plans',
+                '260729-0710-s001-license-setup',
+                '---\n'
+                'title: "S001 License Setup"\n'
+                'status: in_progress\n'
+                '---\n',
+            )
+            (s001_dir / 'phase-01-spec.md').write_text(
+                '# Phase 1: Spec\n\n- [x] Spec 1\n- [x] Spec 2\n',
+                encoding='utf-8',
+            )
+            (s001_dir / 'phase-02-ui.md').write_text(
+                '# Phase 2: UI\n\n- [x] UI 1\n- [ ] UI 2\n',
+                encoding='utf-8',
+            )
+            core_dir = self._write_plan(
+                hq,
+                'plans',
+                '260729-1136-core-arch',
+                '---\n'
+                'title: "Core Arch"\n'
+                'status: in_progress\n'
+                '---\n',
+            )
+            (core_dir / 'phase-01-db.md').write_text(
+                '# Phase 1: DB\n\n- [ ] Schema\n',
+                encoding='utf-8',
+            )
+
+            hq_cfg = FakeConfig(
+                repo_key='minduc2020/hqPosAppV2',
+                project='hqposappv2',
+                plan_dirs=('plans',),
+                parent_only_plan_globs=('*-s[0-9][0-9][0-9]-*',),
+            )
+            hq_plans = {
+                p.plan_id: p
+                for p in plan_scanner.scan_repository_plans(
+                    FakeTarget(root=hq, config=hq_cfg),
+                    fetch_prs=False,
+                )
+            }
+            s001 = hq_plans['260729-0710-s001-license-setup']
+            self.assertTrue(s001.parent_only)
+            self.assertEqual([ph.phase_id for ph in s001.phases], ['phase-01-spec', 'phase-02-ui'])
+            self.assertEqual((s001.tasks_checked, s001.tasks_total), (3, 4))
+
+            core = hq_plans['260729-1136-core-arch']
+            self.assertFalse(core.parent_only)
+            self.assertEqual([ph.phase_id for ph in core.phases], ['phase-01-db'])
+
+            # Verify getattr defaults when target/config omit v1.1 attributes
+            legacy_target = types.SimpleNamespace(
+                root=nail,
+                config=types.SimpleNamespace(
+                    repo_key='minduc2020/WebTemplate',
+                    plan_dirs=('plans',),
+                    archive_dir='plans/archive',
+                ),
+            )
+            legacy_scanned = plan_scanner.scan_repository_plans(legacy_target, fetch_prs=False)
+            self.assertEqual([p.plan_id for p in legacy_scanned], ['webtemplate-master-plan'])
+            self.assertFalse(legacy_scanned[0].parent_only)
+
+    def test_uncommitted_active_branch_behind_advanced_origin_main_stays_code_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._init_repo(Path(tmp) / 'repo')
+            base_commit = git(repo, 'rev-parse', 'HEAD')
+            # Advance main + origin/main ahead of base_commit while feature branch remains uncommitted at base_commit
+            (repo / 'unrelated.txt').write_text('other pr\n', encoding='utf-8')
+            git(repo, 'add', 'unrelated.txt')
+            git(repo, 'commit', '-qm', 'feat: unrelated merged pr')
+            advanced_main = git(repo, 'rev-parse', 'HEAD')
+            git(repo, 'update-ref', 'refs/remotes/origin/main', advanced_main)
+
+            git(repo, 'checkout', '-qb', 'feat/261201-uncommitted-rollout', base_commit)
+            self._write_plan(
+                repo,
+                'plans/active',
+                '261201-1235-uncommitted-rollout',
+                '---\n'
+                'title: "Uncommitted Active Rollout"\n'
+                'status: code_complete\n'
+                'branch: feat/261201-uncommitted-rollout\n'
+                '---\n\n'
+                '## Acceptance Criteria\n'
+                '- [x] Ready locally\n\n'
+                '## Evidence\n'
+                '| Scope | State | Evidence |\n'
+                '| --- | --- | --- |\n'
+                '| local | pass | 207/207 |\n',
+            )
+            scanned = {
+                p.plan_id: p
+                for p in plan_scanner.scan_repository_plans(
+                    FakeTarget(root=repo, config=FakeConfig()),
+                    fetch_prs=False,
+                )
+            }
+            self.assertEqual(
+                scanned['261201-1235-uncommitted-rollout'].effective_status,
+                'code_complete',
+            )
 
 
 if __name__ == '__main__':

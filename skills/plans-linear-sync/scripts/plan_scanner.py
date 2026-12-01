@@ -3,6 +3,7 @@
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+import fnmatch
 import json
 import os
 from pathlib import Path
@@ -127,6 +128,7 @@ class CanonicalPlan:
     criteria_total: int
     summary_line: str
     phases: tuple[PhaseRecord, ...] = ()
+    parent_only: bool = False
 
 
 def normalize_status_token(raw: str) -> str | None:
@@ -665,7 +667,12 @@ def _resolve_merge_and_pr(
     criteria_checked: int,
     criteria_total: int,
     explicit_pr: int | None,
+    is_git_repo: bool = True,
+    rel_path: str = '',
 ) -> tuple[str, int | None]:
+    if not is_git_repo:
+        return declared_status, explicit_pr
+
     stripped_branch = _strip_branch_ref(branch)
     clean_branch = stripped_branch if stripped_branch not in NON_FEATURE_BRANCHES else ''
     clean_head_sha = head_sha.strip()
@@ -679,7 +686,14 @@ def _resolve_merge_and_pr(
             _git_out(repo_root, 'rev-parse', '--verify', f'refs/heads/{clean_branch}^{{commit}}')
             or _git_out(repo_root, 'rev-parse', '--verify', f'refs/remotes/origin/{clean_branch}^{{commit}}')
         )
-        if branch_sha and not (base_sha and branch_sha == base_sha):
+        current_branch = _strip_branch_ref(_git_out(repo_root, 'symbolic-ref', '--short', '-q', 'HEAD'))
+        uncommitted_active_branch = bool(
+            rel_path
+            and branch_sha
+            and current_branch == clean_branch
+            and not _git_ok(repo_root, 'cat-file', '-e', f'{branch_sha}:{rel_path}')
+        )
+        if branch_sha and not (base_sha and branch_sha == base_sha) and not uncommitted_active_branch:
             live_sha = branch_sha
 
     live_in_base = bool(live_sha and base_ref and _is_ancestor(repo_root, live_sha, base_ref))
@@ -936,6 +950,32 @@ def _scan_phases(
     return tuple(records)
 
 
+def _find_plan_file(bundle_dir: Path, plan_filenames: Sequence[str]) -> Path | None:
+    for filename in plan_filenames:
+        name = str(filename).strip()
+        if not name or '/' in name or '\\' in name or name in {'.', '..'}:
+            continue
+        candidate = bundle_dir / name
+        if not candidate.is_symlink() and candidate.is_file():
+            return candidate
+    return None
+
+
+def _derive_master_plan_id(config, repo_key: str, repo_root: Path) -> str:
+    raw_project = str(getattr(config, 'project', '') or '').strip()
+    if not raw_project:
+        raw_project = repo_key.rsplit('/', 1)[-1] if repo_key else repo_root.name
+    slug = re.sub(r'[^a-z0-9]+', '-', raw_project.lower()).strip('-') or 'repo'
+    return f'{slug}-master-plan'
+
+
+def _matches_parent_only_globs(plan_id: str, globs: Sequence[str]) -> bool:
+    return any(
+        isinstance(pat, str) and pat and fnmatch.fnmatchcase(plan_id, pat)
+        for pat in globs
+    )
+
+
 def _scan_single_plan(
     plan_file: Path,
     plan_id: str,
@@ -944,6 +984,8 @@ def _scan_single_plan(
     repo_key: str,
     base_ref: str | None,
     pr_records: Sequence[dict],
+    is_git_repo: bool = True,
+    parent_only: bool = False,
 ) -> CanonicalPlan:
     raw_content = plan_file.read_text(encoding='utf-8', errors='replace')
     meta, body = _split_frontmatter(raw_content)
@@ -967,6 +1009,7 @@ def _scan_single_plan(
     created = meta.get('created', '').strip()
     explicit_pr = _extract_explicit_pr_number(meta)
 
+    rel_path = plan_file.resolve().relative_to(repo_root).as_posix()
     effective_status, pr_number = _resolve_merge_and_pr(
         repo_root=repo_root,
         base_ref=base_ref,
@@ -979,6 +1022,8 @@ def _scan_single_plan(
         criteria_checked=criteria_checked,
         criteria_total=criteria_total,
         explicit_pr=explicit_pr,
+        is_git_repo=is_git_repo,
+        rel_path=rel_path,
     )
 
     table_entries = _parse_phase_table_entries(ph_lines)
@@ -1024,6 +1069,7 @@ def _scan_single_plan(
         criteria_total=criteria_total,
         summary_line=summary_line,
         phases=phases,
+        parent_only=parent_only,
     )
 
 
@@ -1052,7 +1098,12 @@ def _load_seed_pruned_plans(repo_root: Path, legacy_seed_path: str | None) -> li
     return []
 
 
-def _build_pruned_canonical_plan(entry: dict, repo_key: str, repo_root: Path) -> CanonicalPlan | None:
+def _build_pruned_canonical_plan(
+    entry: dict,
+    repo_key: str,
+    repo_root: Path,
+    parent_only_globs: Sequence[str] = (),
+) -> CanonicalPlan | None:
     plan_id = str(entry.get('plan_id') or '').strip()
     if not plan_id:
         return None
@@ -1130,6 +1181,7 @@ def _build_pruned_canonical_plan(entry: dict, repo_key: str, repo_root: Path) ->
         criteria_total=int(entry.get('criteria_total', 0)),
         summary_line=_clean_summary_text(raw_summary, repo_root),
         phases=tuple(phases_out),
+        parent_only=bool(entry.get('parent_only', False)) or _matches_parent_only_globs(plan_id, parent_only_globs),
     )
 
 
@@ -1148,18 +1200,28 @@ def scan_repository_plans(
         return []
 
     repo_root = Path(target.root).resolve()
+    is_git_repo = bool(getattr(target, 'is_git_repo', True))
     repo_key = str(config.repo_key)
     plan_dirs = tuple(config.plan_dirs)
+    plan_filenames = tuple(getattr(config, 'plan_filenames', ('plan.md',)) or ('plan.md',))
+    parent_only_globs = tuple(getattr(config, 'parent_only_plan_globs', ()) or ())
     archive_dir = str(config.archive_dir or '').strip()
     archive_abs = (repo_root / archive_dir).resolve() if archive_dir else None
     bound_set = set(bound_plan_ids)
 
-    base_ref = _resolve_base_ref(repo_root)
-    pr_records = _load_pr_records(repo_root, base_ref=base_ref, prs_override=prs_override, fetch_prs=fetch_prs)
+    if is_git_repo:
+        base_ref = _resolve_base_ref(repo_root)
+        pr_records = _load_pr_records(
+            repo_root,
+            base_ref=base_ref,
+            prs_override=prs_override,
+            fetch_prs=fetch_prs,
+        )
+    else:
+        base_ref = None
+        pr_records = []
 
-    results: list[CanonicalPlan] = []
-    seen_ids: set[str] = set()
-
+    resolved_plan_dirs: list[Path] = []
     for rel_dir in plan_dirs:
         rel_clean = str(rel_dir).strip()
         if not rel_clean:
@@ -1169,6 +1231,41 @@ def scan_repository_plans(
             continue
         if archive_abs is not None and abs_dir == archive_abs:
             continue
+        if abs_dir not in resolved_plan_dirs:
+            resolved_plan_dirs.append(abs_dir)
+
+    resolved_plan_dirs_set = set(resolved_plan_dirs)
+    results: list[CanonicalPlan] = []
+    seen_ids: set[str] = set()
+    seen_bundle_dirs: set[Path] = set()
+
+    for abs_dir in resolved_plan_dirs:
+        is_child_plan_bundle = abs_dir.parent in resolved_plan_dirs_set and abs_dir.name != 'plans'
+        if (
+            abs_dir.name not in CONTAINER_DIRS
+            and not is_child_plan_bundle
+            and abs_dir not in seen_bundle_dirs
+        ):
+            root_plan_file = _find_plan_file(abs_dir, plan_filenames)
+            if root_plan_file is not None:
+                root_plan_id = _derive_master_plan_id(config, repo_key, repo_root)
+                seen_bundle_dirs.add(abs_dir)
+                if (plan_filter is None or root_plan_id == plan_filter) and root_plan_id not in seen_ids:
+                    seen_ids.add(root_plan_id)
+                    results.append(
+                        _scan_single_plan(
+                            plan_file=root_plan_file,
+                            plan_id=root_plan_id,
+                            is_archived=False,
+                            repo_root=repo_root,
+                            repo_key=repo_key,
+                            base_ref=base_ref,
+                            pr_records=pr_records,
+                            is_git_repo=is_git_repo,
+                            parent_only=_matches_parent_only_globs(root_plan_id, parent_only_globs),
+                        )
+                    )
+
         is_root_plans = abs_dir.name == 'plans'
         for entry in sorted(abs_dir.iterdir(), key=lambda p: p.name):
             if not entry.is_dir():
@@ -1176,15 +1273,17 @@ def scan_repository_plans(
             plan_id = entry.name
             if is_root_plans and plan_id in CONTAINER_DIRS:
                 continue
-            if archive_abs is not None and entry.resolve() == archive_abs:
+            resolved_entry = entry.resolve()
+            if archive_abs is not None and resolved_entry == archive_abs:
                 continue
             if plan_filter is not None and plan_id != plan_filter:
                 continue
-            if plan_id in seen_ids:
+            if plan_id in seen_ids or resolved_entry in seen_bundle_dirs:
                 continue
-            plan_file = entry / 'plan.md'
-            if not plan_file.is_file():
+            plan_file = _find_plan_file(entry, plan_filenames)
+            if plan_file is None:
                 continue
+            seen_bundle_dirs.add(resolved_entry)
             seen_ids.add(plan_id)
             results.append(
                 _scan_single_plan(
@@ -1195,6 +1294,8 @@ def scan_repository_plans(
                     repo_key=repo_key,
                     base_ref=base_ref,
                     pr_records=pr_records,
+                    is_git_repo=is_git_repo,
+                    parent_only=_matches_parent_only_globs(plan_id, parent_only_globs),
                 )
             )
 
@@ -1205,13 +1306,15 @@ def scan_repository_plans(
             plan_id = entry.name
             if plan_filter is not None and plan_id != plan_filter:
                 continue
-            if plan_id in seen_ids:
+            resolved_entry = entry.resolve()
+            if plan_id in seen_ids or resolved_entry in seen_bundle_dirs:
                 continue
             if not (include_archive or plan_id in bound_set or plan_filter == plan_id):
                 continue
-            plan_file = entry / 'plan.md'
-            if not plan_file.is_file():
+            plan_file = _find_plan_file(entry, plan_filenames)
+            if plan_file is None:
                 continue
+            seen_bundle_dirs.add(resolved_entry)
             seen_ids.add(plan_id)
             results.append(
                 _scan_single_plan(
@@ -1222,6 +1325,8 @@ def scan_repository_plans(
                     repo_key=repo_key,
                     base_ref=base_ref,
                     pr_records=pr_records,
+                    is_git_repo=is_git_repo,
+                    parent_only=_matches_parent_only_globs(plan_id, parent_only_globs),
                 )
             )
 
@@ -1235,7 +1340,12 @@ def scan_repository_plans(
             continue
         if plan_filter is not None and plan_id != plan_filter:
             continue
-        built = _build_pruned_canonical_plan(item, repo_key=repo_key, repo_root=repo_root)
+        built = _build_pruned_canonical_plan(
+            item,
+            repo_key=repo_key,
+            repo_root=repo_root,
+            parent_only_globs=parent_only_globs,
+        )
         if built is not None:
             seen_ids.add(plan_id)
             results.append(built)
