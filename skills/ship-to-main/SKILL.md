@@ -203,6 +203,8 @@ Each persistent runner (`inailso-ci-linux` and `inailso-ci-mac`) runs one job at
    - `pnpm delivery:autopilot publish-pr --worktree <worktree> --session <session> --title "<type>: <summary>" --body-file <pr-body-file.md>` (validates `--track1` vs full `pr-body-contract.cjs`, wakes stopped `inailso-ci-linux` when Custody v2 `preset` permits, pushes `-u origin <branch>`, opens/updates the PR, and watches checks), or manually:
    - `git push -u origin <branch>` (never `--force` unless explicitly instructed; never push directly to `main`).
    - `gh pr create --base main --head <branch> --title "<type>: <summary>" --body-file <pr-body-file.md>` (or `gh pr edit <PR> --body-file <pr-body-file.md>`).
+3. **Optional Scoped Linear Sync (`code_complete` / PR Open):**
+   - When `.agents/plans-linear.json` sets `"enabled": true`, `.agents/skills/plans-linear-sync/scripts/sync_plans_linear.py` is present, and external publication (`push+PR` or `merge`; never `--local-only` or read-only audit) is authorized, run scoped `--plan <plan-id>` synchronization (`In Review` + PR reference, matching the plan-start, PR/`code_complete`, and post-merge milestone hooks), logging `LINEAR_SYNC_SKIPPED: <reason>` in `delivery-ledger.md` without blocking PR CI or merge if credentials/MCP or Linear are unavailable.
 
 ### Stage 4: Persistent Self-Hosted Runner Verification
 
@@ -341,6 +343,7 @@ After **every** Stage 5 merge (or when invoked directly on `main` / `origin/main
      # Optional explicit file stamp inside an already active clean linked worktree (using --head-sha after local refs/heads/<branch> was retired):
      node scripts/delivery/close-merged-plan.mjs --branch <branch> --head-sha "$BRANCH_HEAD_SHA" --plan <plan-path> --target-worktree <clean-linked-worktree>
      ```
+     - When `.agents/plans-linear.json` sets `"enabled": true` and `.agents/skills/plans-linear-sync/scripts/sync_plans_linear.py` is present under authorized `merge`, run post-merge `--plan <plan-id>` synchronization (`Done`) against fetched `origin/main`, logging `LINEAR_SYNC_SKIPPED: <reason>` to `delivery-ledger.md` without blocking closure if credentials/MCP or Linear are unavailable.
   3. Reset `unset BASE_MAIN_SHA` for the next target and confirm `scripts/ci/self-hosted-runner/manage.sh status` still shows `inailso-ci-linux` (plus any provisioned `inailso-ci-linux-2..4` workers) and `inailso-ci-mac` `online` (only run `manage.sh down --approve-destroy` / `manage.sh worker-down <slot>` / `manage.sh mac-down --approve-destroy` on explicit operator request). Shipping for this target is now complete; proceed to the next queued target or report final evidence.
 
 - **If any local gate or integrated `main` CI job fails:**

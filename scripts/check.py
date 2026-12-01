@@ -17,6 +17,10 @@ REQUIRED_SUITES = (
     'skills/min-delivery/scripts/test-worktree-preflight.py',
     'scripts/test-check.py',
     'scripts/test-portable-bundles.py',
+    'skills/plans-linear-sync/scripts/test-plans-linear-discovery.py',
+    'skills/plans-linear-sync/scripts/test-plans-linear-scanner.py',
+    'skills/plans-linear-sync/scripts/test-plans-linear-reconciler.py',
+    'skills/plans-linear-sync/scripts/test-plans-linear-graphql.py',
 )
 
 # Retain each script's normal __main__/unittest.main behavior in its own process.

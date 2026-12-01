@@ -72,7 +72,9 @@ class PortableBundleTests(unittest.TestCase):
 
     def expected_files(self):
         expected = {}
-        raw = subprocess.check_output(['git', '-C', str(self.source), 'ls-tree', '-r', '-z', 'HEAD', '--', 'skills'])
+        raw = subprocess.check_output(
+            ['git', '-C', str(self.source), 'ls-tree', '-r', '-z', 'HEAD', '--',
+             *(f'skills/{name}' for name in NAMES)])
         for entry in raw.split(b'\0'):
             if not entry:
                 continue

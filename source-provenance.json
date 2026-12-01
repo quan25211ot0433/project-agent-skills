@@ -118,11 +118,16 @@
       "path": "scripts/check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
-      "public_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
+      "public_sha256": "e869ccbea2f36000a042738cd6b68eeae838ecbed7817d00483f07e1ee441dfc",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable shipping contract, evaluation inputs, real distribution verification or repository CI authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },
@@ -217,11 +222,16 @@
       "path": "scripts/test-check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
-      "public_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
+      "public_sha256": "58c24a19e21e76a8820486db4faf7605e53992a1951d7f3edd5021ed91184d64",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable shipping contract, evaluation inputs, real distribution verification or repository CI authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },
@@ -229,11 +239,16 @@
       "path": "scripts/test-portable-bundles.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "d988893f7b046f2aa630f8c1483a7ffadca3bd2f2dd7ba6ae92b75a9f2981cd2",
-      "public_sha256": "d988893f7b046f2aa630f8c1483a7ffadca3bd2f2dd7ba6ae92b75a9f2981cd2",
+      "public_sha256": "31de460fa5c9cdf4b7d1a311a35f6b772907e9e65bca398a555ada38e15e9726",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable shipping contract, evaluation inputs, real distribution verification or repository CI authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "d988893f7b046f2aa630f8c1483a7ffadca3bd2f2dd7ba6ae92b75a9f2981cd2",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },
@@ -395,7 +410,7 @@
       "path": "skills/min-delivery/SKILL.md",
       "origin": "personal-codex-skills/min-delivery/SKILL.md",
       "original_sha256": "bbdc51645c556b7191780ae1db5a97dad3d451e4d367841f2c2a7ecff22082d6",
-      "public_sha256": "2fd6b80b14b12c7b11cf197a97062a96f06cc8b03def7e42e57bc378f78a5fef",
+      "public_sha256": "6d8017a79497555f1ab28d92adc70189a72edfafb4faa3f3abaae58602d37bcf",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -426,6 +441,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "a032c8b427c17e68b6432ea8822ba357717ee905b81c035cd1473c8a5c2a7525",
           "description": "Unify post-Stage-6 non-force worktree retirement, Custody v2 (codex/antigravity/orca + stage6-verify), SHA-256 quarantine/superseded escape hatches, and derived plan closure across skill bundles, README, and evals."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "2fd6b80b14b12c7b11cf197a97062a96f06cc8b03def7e42e57bc378f78a5fef",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },
@@ -519,7 +539,7 @@
       "path": "skills/min-delivery/release-manifest.json",
       "origin": "personal-codex-skills/min-delivery/release-manifest.json",
       "original_sha256": "0da09f70d12da33d758cac87dc2c5d7423c123e29bb48b34e7d55ed8e154b8ce",
-      "public_sha256": "41e62f2ea7d11767d0b27e250bb6004f0daff4f3556b0f90cc6b826aab6e916f",
+      "public_sha256": "9146a36991164f2b2e5632242bb996c15f062e1318be02114d87157426458642",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -555,6 +575,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "f207fcff96f3c643e787c46ade210fb62b3f094fb30dcf8cf2c42b73015c8942",
           "description": "Accept empty never-initialized linked-worktree submodule directories and gitignored verification outputs in worktree-preflight.py; batch-reclaim ALREADY_MERGED_CLEAN worktrees upfront in clean-worktree; align ship-to-main and clean-worktree with ci-release.yml push-scope on main."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "41e62f2ea7d11767d0b27e250bb6004f0daff4f3556b0f90cc6b826aab6e916f",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },
@@ -575,7 +600,7 @@
       "path": "skills/min-delivery/scripts/test-bundle-policies.py",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "d9b611dadd5ca6e3c62aea3dc094b6ac6c8f92920d3d842a9da7a9f2e4323748",
-      "public_sha256": "2fb7ade3045d3ed5f9d0f5fc52c0cf183d5393895d19266f2a89e95ee1c9855c",
+      "public_sha256": "10d3e02adb47c1e1dab9ed1e8b52f71471b644ea9840123cf508b85443ca970d",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -605,6 +630,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "bc308770ebd6e64130dcee6872564b6700212fa7fc36ab9391bf185813c31cd7",
           "description": "Accept empty never-initialized linked-worktree submodule directories and gitignored verification outputs in worktree-preflight.py; batch-reclaim ALREADY_MERGED_CLEAN worktrees upfront in clean-worktree; align ship-to-main and clean-worktree with ci-release.yml push-scope on main."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "2fb7ade3045d3ed5f9d0f5fc52c0cf183d5393895d19266f2a89e95ee1c9855c",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },
@@ -718,10 +748,154 @@
       "transformations": []
     },
     {
+      "path": "skills/plans-linear-sync/SKILL.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "cf2ff5ebc5e9130d24867e163ed934a7871445da7328525e031996f60a606548",
+      "public_sha256": "cf2ff5ebc5e9130d24867e163ed934a7871445da7328525e031996f60a606548",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/references/schema-and-mappings.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "cfcd118f518b6cdc88c15e0d66d12a371314b69306d6cd9d34ed3459633376da",
+      "public_sha256": "cfcd118f518b6cdc88c15e0d66d12a371314b69306d6cd9d34ed3459633376da",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/discovery.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "40f7ecc6638e6b6eca6d612c0f591d9700c003bf93b4249227203e559d508c15",
+      "public_sha256": "40f7ecc6638e6b6eca6d612c0f591d9700c003bf93b4249227203e559d508c15",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/install_skill.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "22ce07d54868dcd1f6ea837b1a57da0efcd4642f4311bbc61be70b69e72316e7",
+      "public_sha256": "22ce07d54868dcd1f6ea837b1a57da0efcd4642f4311bbc61be70b69e72316e7",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/linear_graphql.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "eb4139442ed1bd233e366415bd76745e6658a5586eec4e021f7c79b955d5c96c",
+      "public_sha256": "eb4139442ed1bd233e366415bd76745e6658a5586eec4e021f7c79b955d5c96c",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/plan_scanner.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "e60d813df3675a282fee8349a54cdd2d1fb79f5fd302d42249adbecabc9e6a31",
+      "public_sha256": "e60d813df3675a282fee8349a54cdd2d1fb79f5fd302d42249adbecabc9e6a31",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/reconciler.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "3f5ac815c343ec0d2c1e71f22e8959d5554259317952ebbfa25f8d2b26b368cc",
+      "public_sha256": "3f5ac815c343ec0d2c1e71f22e8959d5554259317952ebbfa25f8d2b26b368cc",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/sync_plans_linear.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "18c0f5fa92f7a139560cc679f42523b9bb90117866204a5d90d65e581b24e976",
+      "public_sha256": "18c0f5fa92f7a139560cc679f42523b9bb90117866204a5d90d65e581b24e976",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/test-plans-linear-discovery.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "c81658cceabbd6e67d09153ecfd144f6f60b398070c7f1f3d864a616125644b0",
+      "public_sha256": "c81658cceabbd6e67d09153ecfd144f6f60b398070c7f1f3d864a616125644b0",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/test-plans-linear-graphql.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
+      "public_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/test-plans-linear-reconciler.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "8f47e10814ec67036714f4d72ab262c1c396160d3d71d33e617920489bf68127",
+      "public_sha256": "8f47e10814ec67036714f4d72ab262c1c396160d3d71d33e617920489bf68127",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/scripts/test-plans-linear-scanner.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "5aeaeddf31db5b94ae4274734505e298aae39a61e4e78377cb24f4f54a9c265f",
+      "public_sha256": "5aeaeddf31db5b94ae4274734505e298aae39a61e4e78377cb24f4f54a9c265f",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        }
+      ]
+    },
+    {
       "path": "skills/ship-to-main/SKILL.md",
       "origin": "inailso/.agents/skills/ship-to-main/SKILL.md",
       "original_sha256": "f6e834575b5cbe3ea942d462365ff986ff4b06ce88f6a36eadf22315579177ea",
-      "public_sha256": "d13646984d46663317593e5feab0fa55318a6476f9c4d386e960fe4ffa33d16f",
+      "public_sha256": "65d8c34a870a6fc2f587659ecf4b0435a7e69fe6552192916e8b831da0f49598",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -809,6 +983,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "83fc49b3113cda187ae132becd18771a19fb10c0d6398ddbb2a82c6bb1e0e48e",
           "description": "Align ship-to-main and clean-worktree with pnpm delivery:autopilot, linear MERGE_SHA~1 == PR_BASE_SHA push-scope Stage 6 fast-path, and CWD-safe --retire-mode=auto (--park-on-main) Orca parking."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "d13646984d46663317593e5feab0fa55318a6476f9c4d386e960fe4ffa33d16f",
+          "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
         }
       ]
     },

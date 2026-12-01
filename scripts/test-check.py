@@ -76,6 +76,10 @@ class CheckTests(unittest.TestCase):
             'skills/min-delivery/scripts/test-worktree-preflight.py',
             'scripts/test-check.py',
             'scripts/test-portable-bundles.py',
+            'skills/plans-linear-sync/scripts/test-plans-linear-discovery.py',
+            'skills/plans-linear-sync/scripts/test-plans-linear-scanner.py',
+            'skills/plans-linear-sync/scripts/test-plans-linear-reconciler.py',
+            'skills/plans-linear-sync/scripts/test-plans-linear-graphql.py',
         ))
 
 
