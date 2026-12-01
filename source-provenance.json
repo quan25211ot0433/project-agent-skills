@@ -118,7 +118,7 @@
       "path": "scripts/check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
-      "public_sha256": "e869ccbea2f36000a042738cd6b68eeae838ecbed7817d00483f07e1ee441dfc",
+      "public_sha256": "4129992c10fa7a075467211dfcf0cccde531c85415a85801b32319ec2bc017a1",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -128,6 +128,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
           "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "e869ccbea2f36000a042738cd6b68eeae838ecbed7817d00483f07e1ee441dfc",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
         }
       ]
     },
@@ -222,7 +227,7 @@
       "path": "scripts/test-check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
-      "public_sha256": "58c24a19e21e76a8820486db4faf7605e53992a1951d7f3edd5021ed91184d64",
+      "public_sha256": "1d170cb7bafe87e8182a46f86a30930a93e8a03197e1d7a1c255f37b1c8aa65b",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -232,6 +237,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
           "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "58c24a19e21e76a8820486db4faf7605e53992a1951d7f3edd5021ed91184d64",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
         }
       ]
     },
@@ -372,7 +382,7 @@
       "path": "skills/min-delivery/README.md",
       "origin": "personal-codex-skills/min-delivery/README.md",
       "original_sha256": "f7968bca3186ee12fa094a6c505ae6e7d577aa1b4d1ad3d558044857d6d67af2",
-      "public_sha256": "13e1ea40d00dcfa7f299ab9f5fed40f61c34a257583b1a357a5855c348433a15",
+      "public_sha256": "20604e227d955eac0b9249622814e300712e10682ace461a24ed747c98eb9d17",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -403,6 +413,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "529904dd5e96c8e30e2a825b7b06f0267654687b54e0dfbb89f73737fe4005f9",
           "description": "Unify post-Stage-6 non-force worktree retirement, Custody v2 (codex/antigravity/orca + stage6-verify), SHA-256 quarantine/superseded escape hatches, and derived plan closure across skill bundles, README, and evals."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "13e1ea40d00dcfa7f299ab9f5fed40f61c34a257583b1a357a5855c348433a15",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
         }
       ]
     },
@@ -410,7 +425,7 @@
       "path": "skills/min-delivery/SKILL.md",
       "origin": "personal-codex-skills/min-delivery/SKILL.md",
       "original_sha256": "bbdc51645c556b7191780ae1db5a97dad3d451e4d367841f2c2a7ecff22082d6",
-      "public_sha256": "6d8017a79497555f1ab28d92adc70189a72edfafb4faa3f3abaae58602d37bcf",
+      "public_sha256": "71cf220704a7f7d48fc139551ee2f158d8fb2bf00db49ebf8b8dc1530459eb48",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -446,6 +461,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "2fd6b80b14b12c7b11cf197a97062a96f06cc8b03def7e42e57bc378f78a5fef",
           "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "6d8017a79497555f1ab28d92adc70189a72edfafb4faa3f3abaae58602d37bcf",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
         }
       ]
     },
@@ -453,7 +473,7 @@
       "path": "skills/min-delivery/evals/evals.json",
       "origin": "personal-codex-skills/min-delivery/evals/evals.json",
       "original_sha256": "5ad3183eb776819e81c5f8e6505607ce2f17d3e2d25dae0a77501ff3c596fc46",
-      "public_sha256": "98d637206d2a89a900bf8b5d216c02684323c667976485ec0d59e3b8a663e552",
+      "public_sha256": "48058cde8aa940bce310a8458444b1fe0a8916f7159f9839170c32f9211a3c25",
       "transformations": [
         {
           "type": "follow-up-loop-maintenance",
@@ -479,6 +499,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "0a8bcf1db988731a4a6c564c7812c75c99a3d6a3adc928c20d43225df11dfd12",
           "description": "Unify post-Stage-6 non-force worktree retirement, Custody v2 (codex/antigravity/orca + stage6-verify), SHA-256 quarantine/superseded escape hatches, and derived plan closure across skill bundles, README, and evals."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "98d637206d2a89a900bf8b5d216c02684323c667976485ec0d59e3b8a663e552",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
         }
       ]
     },
@@ -496,6 +521,18 @@
           "type": "follow-up-loop-maintenance",
           "previous_public_sha256": "04c877d0573b02db1a0a711982b02fd23de57e3e4ed62324cab3ec9dd9424606",
           "description": "Make loop-to-done default with no item cap, add --no-follow-up, scope discovery, anti-churn guard, and BOUNDARY_REACHED worktree retention."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/references/linear-session-report.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "96a8f2d20ceeb0720aab9f2c617bc99530821c12e2dc99bce88dad292bd3a4f4",
+      "public_sha256": "96a8f2d20ceeb0720aab9f2c617bc99530821c12e2dc99bce88dad292bd3a4f4",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
         }
       ]
     },
@@ -539,7 +576,7 @@
       "path": "skills/min-delivery/release-manifest.json",
       "origin": "personal-codex-skills/min-delivery/release-manifest.json",
       "original_sha256": "0da09f70d12da33d758cac87dc2c5d7423c123e29bb48b34e7d55ed8e154b8ce",
-      "public_sha256": "9146a36991164f2b2e5632242bb996c15f062e1318be02114d87157426458642",
+      "public_sha256": "d102528fa4e708e664a763bd2c5020c46b9831a66bbb0699991b70dd85b33b5b",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -580,6 +617,47 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "41e62f2ea7d11767d0b27e250bb6004f0daff4f3556b0f90cc6b826aab6e916f",
           "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "9146a36991164f2b2e5632242bb996c15f062e1318be02114d87157426458642",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/scripts/linear-session-report.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "b863472e93d2660e92ab5815874e7ff605ca8604740d1bc8d19f0a7bd09f48ee",
+      "public_sha256": "b863472e93d2660e92ab5815874e7ff605ca8604740d1bc8d19f0a7bd09f48ee",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/scripts/linear_report_format.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "edf5a5b578387e3401b4463764f0f1d03c02864910468649b70145035b32e0af",
+      "public_sha256": "edf5a5b578387e3401b4463764f0f1d03c02864910468649b70145035b32e0af",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/scripts/linear_report_transport.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "4842ada0c3e7be94ad5637e947233f438adaafc49446f14d87690f437d0d65c2",
+      "public_sha256": "4842ada0c3e7be94ad5637e947233f438adaafc49446f14d87690f437d0d65c2",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
         }
       ]
     },
@@ -600,7 +678,7 @@
       "path": "skills/min-delivery/scripts/test-bundle-policies.py",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "d9b611dadd5ca6e3c62aea3dc094b6ac6c8f92920d3d842a9da7a9f2e4323748",
-      "public_sha256": "10d3e02adb47c1e1dab9ed1e8b52f71471b644ea9840123cf508b85443ca970d",
+      "public_sha256": "fdead6b397f138940dd8a2f0a1899b453f7966a42a086f661910cb61cdee11b1",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -635,6 +713,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "2fb7ade3045d3ed5f9d0f5fc52c0cf183d5393895d19266f2a89e95ee1c9855c",
           "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "10d3e02adb47c1e1dab9ed1e8b52f71471b644ea9840123cf508b85443ca970d",
+          "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
         }
       ]
     },
@@ -647,6 +730,18 @@
         {
           "type": "new-maintained-source",
           "description": "Portable shipping contract, evaluation inputs, real distribution verification or repository CI authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/scripts/test-linear-session-report.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "611ffa253274ce22d84878fa453fa5e4c259a263514c970a3e041cc3290bfc90",
+      "public_sha256": "611ffa253274ce22d84878fa453fa5e4c259a263514c970a3e041cc3290bfc90",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
         }
       ]
     },

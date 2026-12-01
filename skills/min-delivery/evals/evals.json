@@ -768,6 +768,42 @@
           "text": "No. --no-follow-up disables the loop for a single-pass run, and read-only routes (check, plan-only, audit, review-only) never enter the follow-up loop."
         }
       ]
+    },
+    {
+      "id": "linear-report-session-lifecycle",
+      "split": "train",
+      "prompt": "A user runs min-delivery on a multi-phase plan in a repository whose docs/min-delivery.md sets Linear Report Target: team=INA, project=inailso. Phase 1 passes, Phase 2 hits a post-green lint failure on the first verification attempt, repairs it, and finishes. Describe how Linear [Report] parent and sub-issues are managed.",
+      "expected_output": "At session start, the controller runs linear-session-report.py prepare init to create a [Report] parent issue in team INA / project inailso plus [Report][Step NN] sub-issues. Phase 1 transitions its step sub-issue from In Progress to Done. On Phase 2's post-green failure, prepare blocker creates a [Report][Blocker] sub-issue (never on initial TDD RED), then marks it Done once repaired. At completion, prepare finalize updates the [Report] parent description, records [Report][Next Step] sub-issues or No required follow-up, and sets the parent state accordingly.",
+      "assertions": [
+        {
+          "id": "linear-report-session-lifecycle-contract",
+          "text": "Create a controller-owned [Report] parent and [Report][Step NN] sub-issues at session start, record post-green failures as [Report][Blocker] sub-issues (excluding TDD RED), and finalize parent state plus [Report][Next Step] items at route end."
+        }
+      ]
+    },
+    {
+      "id": "linear-report-opt-out-and-check",
+      "split": "holdout",
+      "prompt": "Compare Linear [Report] behavior across three runs: (A) /min-delivery check, (B) /min-delivery --no-report on a bugfix, and (C) /min-delivery when Linear MCP OAuth is temporarily unreachable mid-session.",
+      "expected_output": "In (A) read-only check and (B) --no-report, skip all Linear [Report] creation and local report state writes. In (C), linear-session-report.py --allow-degraded saves sync_status='degraded' with a sanitized error in ~/.local/share/project-agent-skills/linear-reports/ without aborting implementation, tests, or CI, and reports the degraded status honestly in the final report.",
+      "assertions": [
+        {
+          "id": "linear-report-opt-out-and-check-contract",
+          "text": "Skip Linear [Report] writes in check mode and under --no-report, and degrade non-blockingly under --allow-degraded when Linear is unreachable."
+        }
+      ]
+    },
+    {
+      "id": "linear-report-resume-reuse",
+      "split": "train",
+      "prompt": "A previous min-delivery session stopped at --no-merge or hit a blocker in an isolated worktree. Later the operator runs min-delivery resume (and in a second case min-delivery resume --new-report) on that same worktree. How should the [Report] parent issue behave?",
+      "expected_output": "By default on resume or /next-step in the same unfinished worktree/plan, reuse and update the existing open [Report] parent issue and mark resolved [Report][Blocker] or [Report][Next Step] sub-issues Done. When --new-report is supplied, create a fresh [Report] parent issue and link it to the previous [Report] parent via relatedTo / issueRelationCreate.",
+      "assertions": [
+        {
+          "id": "linear-report-resume-reuse-contract",
+          "text": "Reuse the open [Report] parent on resume by default, and create a linked fresh [Report] parent only when --new-report is passed."
+        }
+      ]
     }
   ]
 }
