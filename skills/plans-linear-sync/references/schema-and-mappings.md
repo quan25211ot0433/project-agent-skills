@@ -15,23 +15,30 @@ Reference specification for `skills/plans-linear-sync/`. All runtime modules (`d
   "project": "inailso",
   "plan_dirs": ["plans/active", "plans/proposals", "plans"],
   "archive_dir": "plans/archive",
-  "legacy_seed_path": ".agents/plans-linear-seed.json"
+  "legacy_seed_path": ".agents/plans-linear-seed.json",
+  "plan_filenames": ["plan.md"],
+  "parent_only_plan_globs": []
 }
 ```
 
 ### Validation & Discovery Rules (`discovery.py`)
 
-- **Allowed keys (`schema_version == 1`):** `schema_version`, `enabled`, `repo_key`, `team_key`, `project`, `plan_dirs`, `archive_dir`, `legacy_seed_path`. Unknown keys, duplicate JSON keys, symlinked config files, absolute paths, or `..` path traversal raise `ConfigError` (`exit 2`).
+- **Allowed keys (`schema_version == 1`):** `schema_version`, `enabled`, `repo_key`, `team_key`, `project`, `plan_dirs`, `archive_dir`, `legacy_seed_path`, `plan_filenames`, `parent_only_plan_globs`. Unknown keys, duplicate JSON keys, symlinked config files, absolute paths, or `..` path traversal raise `ConfigError` (`exit 2`).
 - **Defaults when omitted:**
-  - `repo_key`: derived from `git remote get-url origin` (`<owner>/<repo>`), falling back to repository directory name.
+  - `repo_key`: derived from `git remote get-url origin` (`<owner>/<repo>`), falling back to directory name.
   - `plan_dirs`: `["plans/active", "plans/proposals", "plans"]` (when scanning root `plans/`, reserved container subdirectories `active`, `proposals`, `reports`, `journals`, `archive`, `templates` are not treated as plan IDs).
   - `archive_dir`: `"plans/archive"`.
   - `legacy_seed_path`: `null`.
+  - `plan_filenames`: `["plan.md"]` (non-empty list of clean `.md` basenames checked in order per plan folder, e.g. `["plan.md", "roadmap.md"]`).
+  - `parent_only_plan_globs`: `[]` (`fnmatchcase` basename globs matched against `plan_id`, e.g. `["*-s[0-9][0-9][0-9]-*"]`).
+- **Opt-in non-Git folders & nested Git repositories:**
+  - A non-Git directory (`is_git_repo = false`) is discovered in `--root` and `--workspace-dir ... --all` modes **only** when `.agents/plans-linear.json` exists as a regular file and no enclosing Git repository wraps the directory (subdirectories inside a Git repository are rejected).
+  - Workspace scans continue descending (`depth 1..3`) so an opted-in non-Git parent folder (e.g. `supermarket`) coexists cleanly with nested Git repositories inside it (e.g. `supermarket/hqposvb6`). Non-Git targets skip `git` and `gh` subprocess probes (`effective_status == declared_status`).
 - **Opt-out & unconfigured repositories (`--workspace-dir $WORKSPACE_DIR --all`):**
   - `"enabled": false` -> `skipped_reason = "SKIPPED_DISABLED"`.
-  - Missing `.agents/plans-linear.json`: auto-matches if the directory name or `origin` remote basename matches an existing Linear project in `known_linear_projects`; otherwise emits `skipped_reason = "SKIPPED_UNCONFIGURED"` unless `--create-missing-project` is explicitly passed.
+  - Missing `.agents/plans-linear.json`: auto-matches if the Git directory name or `origin` remote basename matches an existing Linear project in `known_linear_projects`; otherwise emits `skipped_reason = "SKIPPED_UNCONFIGURED"` unless `--create-missing-project` is explicitly passed (`apply --create-missing-projects` provisions missing Linear projects only for configured/matched targets and still skips unconfigured repositories).
 - **Linked-worktree deduplication:** Workspace scans (`depth 1..3`) resolve `realpath(git rev-parse --git-common-dir)` and collapse multiple checkouts of the same repository to one `RepoTarget`, preferring checkouts with `.agents/plans-linear.json` > checkouts on `main`/`master` > lexicographically first path.
-- **Git tracking requirement:** Opted-in repositories must un-ignore `.agents/plans-linear.json` (plus `.agents/plans-linear-seed.json` and `.agents/skills/plans-linear-sync/**` where `.agents/*` is ignored) in `.gitignore` so `worktree-preflight.py` observes zero unknown ignored files.
+- **Git tracking requirement:** Opted-in Git repositories must un-ignore `.agents/plans-linear.json` (plus `.agents/plans-linear-seed.json` and `.agents/skills/plans-linear-sync/**` where `.agents/*` is ignored) in `.gitignore` so `worktree-preflight.py` observes zero unknown ignored files.
 
 ---
 
@@ -93,7 +100,8 @@ Fenced code blocks (` ``` ` / `~~~`) are stripped before parsing headings, check
   2. Branch ref, `head_sha`, or merged PR `mergeCommit.oid` is an un-reverted ancestor of `origin/main` (or default base ref).
   3. `## Evidence` table contains zero `blocked` state rows.
   4. `## Acceptance` / `## Acceptance Criteria` contains zero unchecked `- [ ]` items (`criteria_total == 0 or criteria_checked == criteria_total`).
-- **Phase Sub-Issues (`phase-NN-*.md`):** Synced only when `phase-*.md` files exist in the plan folder. Status resolves in priority order: (a) phase frontmatter `delivery_state` / `status`, (b) parent `## Phases` table status cell, (c) phase checkbox ratio + parent terminal (`completed` / `cancelled`) inheritance.
+- **Root-Level Plan Bundles (`plans/plan.md`):** When a configured `plan_dir` directly contains a file matching `plan_filenames` (for example `plans/plan.md` alongside `plans/phase-*.md`), `plan_scanner.py` emits a canonical bundle with `plan_id = "<project-slug>-master-plan"` and attaches sibling `phase-*.md` files.
+- **Phase Sub-Issues (`phase-NN-*.md`) & `parent_only_plan_globs`:** Synced when `phase-*.md` files exist in the plan folder. Status resolves in priority order: (a) phase frontmatter `delivery_state` / `status`, (b) parent `## Phases` table status cell, (c) phase checkbox ratio + parent terminal (`completed` / `cancelled`) inheritance. When `plan_id` matches any pattern in `parent_only_plan_globs`, `reconciler.py` skips child sub-issue emission (`0` child issues) and rolls up `* **Phases:** \`<done>/<total> completed\`` inside the parent description fence immediately after `* **Lifecycle:**`.
 - **Archive Closure:** Prior to archive scanning, `extract_bound_plan_ids(repo_key, live_issues, seed_map)` collects all Tier 1–3 bound `plan_id`s so bound plans moved into `plans/archive/` scan and transition to `Done`, while unbound historical archives remain excluded unless `--include-archive` or `--plan <plan-id>` is passed.
 
 ---
@@ -143,7 +151,12 @@ When an update changes workflow state (or changes `digest` with `--comment-check
 
 ---
 
-## 6. Live Snapshot JSON & `mcp-plan` / `mcp-verify` Contract
+## 6. Live Snapshot JSON, Project Provisioning & `mcp-plan` / `mcp-verify` Contract
+
+### Missing-Project `diff` Preview & GraphQL `apply --create-missing-projects`
+
+- **Read-only `diff` preview:** When a configured `project` does not yet exist in `fetch_team_context(team_key)`, `diff` synthesizes an empty complete snapshot using the team's `workflow_states` and reports `"project_will_be_created": true` (`false` when the project already exists) without failing or mutating Linear.
+- **GraphQL `apply`:** Without `--create-missing-projects`, `apply` fails closed (`exit 1`) when a configured project is absent from Linear. With `--create-missing-projects`, `LinearGraphQLClient.ensure_project(team_key, project_name)` matches existing projects case-insensitively and executes `projectCreate(input: { name: $name, teamIds: [$teamId] })` once when missing, recording `"project_created": true` (`false` when reused) in the repository receipt before creating issues and running readback verification.
 
 ### Input `<snapshot.json>` Shape (Normalized from `linear` MCP or GraphQL)
 
@@ -151,6 +164,7 @@ When an update changes workflow state (or changes `digest` with `--comment-check
 {
   "complete": true,
   "hasNextPage": false,
+  "project_exists": true,
   "team": {"id": "team-ina-uuid", "key": "INA", "name": "InailsoSysTeam"},
   "project": {"id": "proj-inailso-uuid", "name": "inailso"},
   "workflow_states": [
@@ -183,7 +197,8 @@ When an update changes workflow state (or changes `digest` with `--comment-check
 
 ### `mcp-plan` Action Envelope (`mcp_operations`)
 
-- `mcp_operations` entries are ordered deterministically: `create_parent` (`tool: "save_issue"`) -> `create_child` (`tool: "save_issue"`) -> `update` (`tool: "save_issue"`) and deduplicated transition/checkpoint comments (`tool: "save_comment"`).
+- When the input `<snapshot.json>` sets `"project_exists": false` (meaning the target Linear project does not yet exist; defaults to `true` when omitted), `mcp-plan` prepends `{"tool": "save_project", "action_key": "<project>#project", "kind": "create_project", "arguments": {"name": "<project>", "addTeams": ["<team_key>"]}}` at `mcp_operations[0]` ahead of any issue operations.
+- Issue `mcp_operations` entries are ordered deterministically: `create_parent` (`tool: "save_issue"`) -> `create_child` (`tool: "save_issue"`) -> `update` (`tool: "save_issue"`) and deduplicated transition/checkpoint comments (`tool: "save_comment"`).
 - Every `save_issue` `arguments` object contains **only** schema-valid `linear` MCP `save_issue` parameters (`team`, `project`, `state`, `title`, `description`, `priority`, `parentId`, plus `id` strictly on `update` operations — zero unknown keys so `additionalProperties: false` succeeds). Every `save_comment` `arguments` object contains only `{"issueId", "body"}`.
 - When a `create_child` operation depends on a newly planned `create_parent` operation in the same run, `arguments.parentId` holds `"$PARENT_UUID:<plan_id>#root"`. Execute `create_parent` first, substitute the newly minted parent `uuid`, then execute `create_child`.
 - After all `mcp_operations` finish, collect a fresh complete `<post-snapshot.json>` (`includeArchived: true`, `hasNextPage == false`) and run `mcp-verify` (`exit 0` proves `0` remaining drift and `0` conflicts).

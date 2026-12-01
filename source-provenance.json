@@ -846,11 +846,16 @@
       "path": "skills/plans-linear-sync/SKILL.md",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "cf2ff5ebc5e9130d24867e163ed934a7871445da7328525e031996f60a606548",
-      "public_sha256": "cf2ff5ebc5e9130d24867e163ed934a7871445da7328525e031996f60a606548",
+      "public_sha256": "49bcf13b37c1e8b97b897a601540c95d4391fe9ce7901b89e3f773f68bd707d7",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "cf2ff5ebc5e9130d24867e163ed934a7871445da7328525e031996f60a606548",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -858,11 +863,16 @@
       "path": "skills/plans-linear-sync/references/schema-and-mappings.md",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "cfcd118f518b6cdc88c15e0d66d12a371314b69306d6cd9d34ed3459633376da",
-      "public_sha256": "cfcd118f518b6cdc88c15e0d66d12a371314b69306d6cd9d34ed3459633376da",
+      "public_sha256": "bdf4ef1d38b548ce673c314c6ce7635c9e0427c32eeb7495dc3f52e99df52174",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "cfcd118f518b6cdc88c15e0d66d12a371314b69306d6cd9d34ed3459633376da",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -870,11 +880,16 @@
       "path": "skills/plans-linear-sync/scripts/discovery.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "40f7ecc6638e6b6eca6d612c0f591d9700c003bf93b4249227203e559d508c15",
-      "public_sha256": "40f7ecc6638e6b6eca6d612c0f591d9700c003bf93b4249227203e559d508c15",
+      "public_sha256": "9756343aea19b82567e5ddc2205aede6f33f8fdac7cded6752516b94bed6c944",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "40f7ecc6638e6b6eca6d612c0f591d9700c003bf93b4249227203e559d508c15",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -894,11 +909,16 @@
       "path": "skills/plans-linear-sync/scripts/linear_graphql.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "eb4139442ed1bd233e366415bd76745e6658a5586eec4e021f7c79b955d5c96c",
-      "public_sha256": "eb4139442ed1bd233e366415bd76745e6658a5586eec4e021f7c79b955d5c96c",
+      "public_sha256": "1709e0b510fad5d7848af2fb7c3d513af75ebd2b5dcfdf8836c42bb646b3726e",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "eb4139442ed1bd233e366415bd76745e6658a5586eec4e021f7c79b955d5c96c",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -906,11 +926,16 @@
       "path": "skills/plans-linear-sync/scripts/plan_scanner.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "e60d813df3675a282fee8349a54cdd2d1fb79f5fd302d42249adbecabc9e6a31",
-      "public_sha256": "e60d813df3675a282fee8349a54cdd2d1fb79f5fd302d42249adbecabc9e6a31",
+      "public_sha256": "6724bec6ab809ef09d5c5e333efcab04782ebb5abefa22651b2d680c0bb69e7c",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "e60d813df3675a282fee8349a54cdd2d1fb79f5fd302d42249adbecabc9e6a31",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -918,11 +943,16 @@
       "path": "skills/plans-linear-sync/scripts/reconciler.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "3f5ac815c343ec0d2c1e71f22e8959d5554259317952ebbfa25f8d2b26b368cc",
-      "public_sha256": "3f5ac815c343ec0d2c1e71f22e8959d5554259317952ebbfa25f8d2b26b368cc",
+      "public_sha256": "5e7bac15252e9f477488f026686bfa7b65cd75cbc2cdb58cd5986ecd21caafa8",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "3f5ac815c343ec0d2c1e71f22e8959d5554259317952ebbfa25f8d2b26b368cc",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -930,11 +960,16 @@
       "path": "skills/plans-linear-sync/scripts/sync_plans_linear.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "18c0f5fa92f7a139560cc679f42523b9bb90117866204a5d90d65e581b24e976",
-      "public_sha256": "18c0f5fa92f7a139560cc679f42523b9bb90117866204a5d90d65e581b24e976",
+      "public_sha256": "aa740f6dbd3f1203af52fe3ed50520dc3e5a83bfcee31b10f89eedaf35d2371e",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "18c0f5fa92f7a139560cc679f42523b9bb90117866204a5d90d65e581b24e976",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -942,11 +977,16 @@
       "path": "skills/plans-linear-sync/scripts/test-plans-linear-discovery.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "c81658cceabbd6e67d09153ecfd144f6f60b398070c7f1f3d864a616125644b0",
-      "public_sha256": "c81658cceabbd6e67d09153ecfd144f6f60b398070c7f1f3d864a616125644b0",
+      "public_sha256": "904a6a00f8b1cae393c6feb752e6abcaf1aaef078bdd674adda1f291b5ba920a",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "c81658cceabbd6e67d09153ecfd144f6f60b398070c7f1f3d864a616125644b0",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -954,11 +994,16 @@
       "path": "skills/plans-linear-sync/scripts/test-plans-linear-graphql.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
-      "public_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
+      "public_sha256": "24d33a47b13ef6c98e5c47a3552d1efe604909e70031e0474a4452f424974a72",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -966,11 +1011,16 @@
       "path": "skills/plans-linear-sync/scripts/test-plans-linear-reconciler.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "8f47e10814ec67036714f4d72ab262c1c396160d3d71d33e617920489bf68127",
-      "public_sha256": "8f47e10814ec67036714f4d72ab262c1c396160d3d71d33e617920489bf68127",
+      "public_sha256": "d4f53d3a035474f9d336178dbd494e952ce082e5a0369349db59db2fddaf4bd4",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "8f47e10814ec67036714f4d72ab262c1c396160d3d71d33e617920489bf68127",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },
@@ -978,11 +1028,16 @@
       "path": "skills/plans-linear-sync/scripts/test-plans-linear-scanner.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "5aeaeddf31db5b94ae4274734505e298aae39a61e4e78377cb24f4f54a9c265f",
-      "public_sha256": "5aeaeddf31db5b94ae4274734505e298aae39a61e4e78377cb24f4f54a9c265f",
+      "public_sha256": "f4896d8287d63e907cc48eebf945513f15253cba2dfa4db5b795bb776a9e3085",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "5aeaeddf31db5b94ae4274734505e298aae39a61e4e78377cb24f4f54a9c265f",
+          "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
         }
       ]
     },

@@ -38,6 +38,7 @@ ALLOWED_SAVE_ISSUE_KEYS = frozenset({
     'parentId',
 })
 ALLOWED_SAVE_COMMENT_KEYS = frozenset({'issueId', 'body'})
+ALLOWED_SAVE_PROJECT_KEYS = frozenset({'name', 'addTeams'})
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -60,6 +61,7 @@ class _MockLinearState:
         self.page_size = 100
         self.seq = 2000
         self.team = {'id': 'team-ina-uuid', 'key': 'INA', 'name': 'InailsoSysTeam'}
+        self.project_create_calls: list[dict] = []
         self.projects = [
             {'id': 'proj-inailso-uuid', 'name': 'inailso', 'slugId': 'p-ina-5'},
             {'id': 'proj-taxi-uuid', 'name': 'deliverytaxi', 'slugId': 'p-ina-6'},
@@ -161,6 +163,30 @@ def _start_mock_server(state: _MockLinearState) -> tuple[ThreadingHTTPServer, st
             self.wfile.write(encoded)
 
         def _dispatch_graphql(self, query: str, variables: dict) -> dict:
+            if 'projectCreate' in query:
+                state.mutation_count += 1
+                inp = dict(variables.get('input') or {})
+                state.project_create_calls.append(inp)
+                name = str(inp.get('name') or '').strip()
+                team_ids = list(inp.get('teamIds') or [])
+                if not name or state.team['id'] not in team_ids:
+                    return {'errors': [{'message': 'Invalid projectCreate input'}]}
+                state.seq += 1
+                proj_rec = {
+                    'id': f'proj-minted-{state.seq}',
+                    'name': name,
+                    'slugId': f'p-ina-{state.seq}',
+                }
+                state.projects.append(proj_rec)
+                return {
+                    'data': {
+                        'projectCreate': {
+                            'success': True,
+                            'project': dict(proj_rec),
+                        }
+                    }
+                }
+
             if 'issueCreate' in query:
                 state.mutation_count += 1
                 inp = variables.get('input') or {}
@@ -1233,6 +1259,446 @@ class LinearGraphQLAndCliTests(unittest.TestCase):
             )
             self.assertEqual(trunc_proc.returncode, 2)
             self.assertIn('truncated', trunc_proc.stderr.lower())
+
+    def test_fetch_team_context_and_ensure_project_case_insensitive_idempotency(self):
+        state = _MockLinearState()
+        server, endpoint = _start_mock_server(state)
+        self.addCleanup(server.shutdown)
+        self.addCleanup(server.server_close)
+
+        client = linear_graphql.LinearGraphQLClient(
+            api_key='lin_api_' + 'mock_ensure_project',
+            endpoint=endpoint,
+        )
+        team_meta, wf_states, projects_by_lower = client.fetch_team_context('INA')
+        self.assertEqual(team_meta['id'], 'team-ina-uuid')
+        self.assertEqual(team_meta['key'], 'INA')
+        self.assertEqual(len(wf_states), len(WORKFLOW_STATES))
+        self.assertEqual(set(projects_by_lower.keys()), {'inailso', 'deliverytaxi', 'kyc'})
+
+        # Case-insensitive match against existing project does NOT invoke projectCreate
+        existing_meta, created_flag = client.ensure_project('INA', 'INAILSO')
+        self.assertFalse(created_flag)
+        self.assertEqual(existing_meta['id'], 'proj-inailso-uuid')
+        self.assertEqual(existing_meta['name'], 'inailso')
+        self.assertEqual(state.project_create_calls, [])
+
+        # Missing project invokes projectCreate once and returns created_bool=True
+        minted_meta, minted_flag = client.ensure_project('INA', 'mini-ci')
+        self.assertTrue(minted_flag)
+        self.assertTrue(minted_meta['id'].startswith('proj-minted-'))
+        self.assertEqual(minted_meta['name'], 'mini-ci')
+        self.assertEqual(
+            state.project_create_calls,
+            [{'name': 'mini-ci', 'teamIds': ['team-ina-uuid']}],
+        )
+
+        # Second call (even with different casing) reuses created project without calling projectCreate
+        second_meta, second_flag = client.ensure_project('INA', 'Mini-CI')
+        self.assertFalse(second_flag)
+        self.assertEqual(second_meta['id'], minted_meta['id'])
+        self.assertEqual(len(state.project_create_calls), 1)
+
+    def test_diff_missing_project_preview_and_apply_create_missing_projects(self):
+        state = _MockLinearState()
+        server, endpoint = _start_mock_server(state)
+        self.addCleanup(server.shutdown)
+        self.addCleanup(server.server_close)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp).resolve() / 'ws'
+            ws.mkdir()
+
+            existing_repo = self._init_repo_fixture(ws / 'inailso', project_name='inailso')
+            missing_repo = self._init_repo_fixture(ws / 'mini-ci', project_name='mini-ci')
+
+            # Opt-in non-Git folder whose Linear project '200lab' does not exist yet
+            non_git_lab = ws / '200lab'
+            (non_git_lab / 'plans' / '261025-roadmap').mkdir(parents=True)
+            (non_git_lab / 'plans' / '261025-roadmap' / 'roadmap.md').write_text(
+                '# Go Learning Roadmap\n\n- [x] Basics\n- [ ] Concurrency\n',
+                encoding='utf-8',
+            )
+            (non_git_lab / '.agents').mkdir()
+            (non_git_lab / '.agents' / 'plans-linear.json').write_text(
+                json.dumps({
+                    'schema_version': 1,
+                    'enabled': True,
+                    'repo_key': 'local/200lab',
+                    'team_key': 'INA',
+                    'project': '200lab',
+                    'plan_filenames': ['plan.md', 'roadmap.md'],
+                }),
+                encoding='utf-8',
+            )
+
+            # Unconfigured Git repo with no matching known project -> must remain SKIPPED_UNCONFIGURED
+            unconfigured = self._init_repo_fixture(ws / 'random-third-party', project_name='random-third-party')
+            (unconfigured / '.agents' / 'plans-linear.json').unlink()
+
+            script = Path(__file__).resolve().with_name('sync_plans_linear.py')
+            env = {
+                **{k: v for k, v in os.environ.items() if k != 'LINEAR_API_KEY'},
+                'LINEAR_API_KEY': 'lin_api_' + 'mock_missing_proj',
+            }
+
+            # 1. Single-repo diff on missing project succeeds with project_will_be_created=True and 0 mutations
+            diff_missing = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'diff',
+                    '--root', str(missing_repo), '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(diff_missing.returncode, 0, diff_missing.stdout + diff_missing.stderr)
+            diff_missing_out = json.loads(diff_missing.stdout)
+            self.assertTrue(diff_missing_out['ok'])
+            self.assertTrue(diff_missing_out['repositories'][0]['project_will_be_created'])
+            self.assertEqual(diff_missing_out['repositories'][0]['summary']['create_parent'], 1)
+            self.assertEqual(diff_missing_out['repositories'][0]['summary']['create_child'], 1)
+            self.assertEqual(state.mutation_count, 0)
+
+            # 2. Single-repo diff on existing project reports project_will_be_created=False
+            diff_existing = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'diff',
+                    '--root', str(existing_repo), '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(diff_existing.returncode, 0, diff_existing.stdout + diff_existing.stderr)
+            diff_existing_out = json.loads(diff_existing.stdout)
+            self.assertTrue(diff_existing_out['ok'])
+            self.assertFalse(diff_existing_out['repositories'][0]['project_will_be_created'])
+
+            # 3. Workspace diff --all previews both Git and opt-in non-Git targets cleanly
+            diff_ws = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'diff',
+                    '--workspace-dir', str(ws), '--all', '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(diff_ws.returncode, 0, diff_ws.stdout + diff_ws.stderr)
+            diff_ws_out = json.loads(diff_ws.stdout)
+            self.assertTrue(diff_ws_out['ok'])
+            by_proj = {r['project']: r for r in diff_ws_out['repositories']}
+            self.assertEqual(set(by_proj.keys()), {'inailso', 'mini-ci', '200lab'})
+            self.assertFalse(by_proj['inailso']['project_will_be_created'])
+            self.assertTrue(by_proj['mini-ci']['project_will_be_created'])
+            self.assertTrue(by_proj['200lab']['project_will_be_created'])
+            self.assertEqual(by_proj['200lab']['summary']['create_parent'], 1)
+            self.assertEqual(by_proj['200lab']['summary']['create_child'], 0)
+            skipped_by_root = {
+                Path(s['root']).resolve(): s['skipped_reason']
+                for s in diff_ws_out['skipped_repositories']
+            }
+            self.assertEqual(skipped_by_root.get(unconfigured.resolve()), 'SKIPPED_UNCONFIGURED')
+
+            # 4. apply WITHOUT --create-missing-projects fails closed (exit 1) on missing project
+            apply_no_flag = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'apply',
+                    '--root', str(missing_repo), '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(apply_no_flag.returncode, 1, apply_no_flag.stdout + apply_no_flag.stderr)
+            apply_no_flag_out = json.loads(apply_no_flag.stdout)
+            self.assertFalse(apply_no_flag_out['ok'])
+            self.assertEqual(state.project_create_calls, [])
+            self.assertEqual(state.mutation_count, 0)
+
+            # 4b. Malformed local seed file fails closed (exit 2) BEFORE ensure_project mutates Linear
+            bad_seed = missing_repo / '.agents' / 'plans-linear-seed.json'
+            bad_seed.write_text('{malformed-json', encoding='utf-8')
+            apply_bad_seed = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'apply',
+                    '--root', str(missing_repo), '--create-missing-projects',
+                    '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            bad_seed.unlink()
+            self.assertEqual(apply_bad_seed.returncode, 2, apply_bad_seed.stdout + apply_bad_seed.stderr)
+            self.assertEqual(state.project_create_calls, [])
+            self.assertEqual(state.mutation_count, 0)
+
+            # 5. apply WITH --create-missing-projects creates 'mini-ci' once, syncs issues, and passes readback
+            apply_create = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'apply',
+                    '--root', str(missing_repo), '--create-missing-projects',
+                    '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(apply_create.returncode, 0, apply_create.stdout + apply_create.stderr)
+            apply_create_out = json.loads(apply_create.stdout)
+            self.assertTrue(apply_create_out['ok'])
+            repo_rec = apply_create_out['repositories'][0]
+            self.assertTrue(repo_rec['readback_ok'])
+            self.assertTrue(repo_rec['project_created'])
+            self.assertTrue(repo_rec['receipt']['project_created'])
+            self.assertEqual(repo_rec['summary']['create_parent'], 1)
+            self.assertEqual(repo_rec['summary']['create_child'], 1)
+            self.assertEqual(
+                state.project_create_calls,
+                [{'name': 'mini-ci', 'teamIds': ['team-ina-uuid']}],
+            )
+
+            # 6. Second apply WITH --create-missing-projects is 100% noop and does NOT call projectCreate again
+            mutations_before_second = state.mutation_count
+            apply_second = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'apply',
+                    '--root', str(missing_repo), '--create-missing-projects',
+                    '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(apply_second.returncode, 0, apply_second.stdout + apply_second.stderr)
+            apply_second_out = json.loads(apply_second.stdout)
+            self.assertTrue(apply_second_out['ok'])
+            second_rec = apply_second_out['repositories'][0]
+            self.assertTrue(second_rec['readback_ok'])
+            self.assertFalse(second_rec['project_created'])
+            self.assertFalse(second_rec['receipt']['project_created'])
+            self.assertEqual(second_rec['summary']['noop'], 2)
+            self.assertEqual(state.mutation_count, mutations_before_second)
+            self.assertEqual(len(state.project_create_calls), 1)
+
+            # 7. Workspace apply --all --create-missing-projects provisions '200lab' while skipping unconfigured repo
+            apply_ws = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'apply',
+                    '--workspace-dir', str(ws), '--all', '--create-missing-projects',
+                    '--endpoint', endpoint, '--no-fetch-prs', '--json',
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(apply_ws.returncode, 0, apply_ws.stdout + apply_ws.stderr)
+            apply_ws_out = json.loads(apply_ws.stdout)
+            self.assertTrue(apply_ws_out['ok'])
+            ws_by_proj = {r['project']: r for r in apply_ws_out['repositories']}
+            self.assertTrue(ws_by_proj['200lab']['project_created'])
+            self.assertFalse(ws_by_proj['mini-ci']['project_created'])
+            self.assertFalse(ws_by_proj['inailso']['project_created'])
+            ws_skipped = {
+                Path(s['root']).resolve(): s['skipped_reason']
+                for s in apply_ws_out['skipped_repositories']
+            }
+            self.assertEqual(ws_skipped.get(unconfigured.resolve()), 'SKIPPED_UNCONFIGURED')
+
+    def test_mcp_plan_and_verify_with_project_exists_false(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            repo = self._init_repo_fixture(root / 'mini-ci', project_name='mini-ci')
+
+            missing_proj_snap = {
+                'schema_version': 1,
+                'complete': True,
+                'hasNextPage': False,
+                'project_exists': False,
+                'team': {'id': 'team-ina-uuid', 'key': 'INA', 'name': 'InailsoSysTeam'},
+                'project': {'id': '', 'name': 'mini-ci'},
+                'workflow_states': WORKFLOW_STATES,
+                'issues': [],
+            }
+            snap_false_path = root / 'snap-missing-project.json'
+            snap_false_path.write_text(json.dumps(missing_proj_snap), encoding='utf-8')
+
+            meta_false, _, _, _ = linear_graphql.normalize_snapshot_dict(missing_proj_snap)
+            self.assertFalse(meta_false['project_exists'])
+            meta_default, _, _, _ = linear_graphql.normalize_snapshot_dict(
+                {k: v for k, v in missing_proj_snap.items() if k != 'project_exists'}
+            )
+            self.assertTrue(meta_default['project_exists'])
+
+            script = Path(__file__).resolve().with_name('sync_plans_linear.py')
+            env_clean = {k: v for k, v in os.environ.items() if k != 'LINEAR_API_KEY'}
+
+            mcp_plan_proc = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'mcp-plan',
+                    '--root', str(repo), '--live-snapshot', str(snap_false_path), '--no-fetch-prs',
+                ],
+                env=env_clean,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(mcp_plan_proc.returncode, 0, mcp_plan_proc.stdout + mcp_plan_proc.stderr)
+            envelope = json.loads(mcp_plan_proc.stdout)
+            self.assertTrue(envelope['ok'])
+            ops = envelope['mcp_operations']
+            self.assertEqual(len(ops), 3)
+            self.assertEqual(
+                ops[0],
+                {
+                    'tool': 'save_project',
+                    'action_key': 'mini-ci#project',
+                    'kind': 'create_project',
+                    'arguments': {'name': 'mini-ci', 'addTeams': ['INA']},
+                },
+            )
+            self.assertEqual(set(ops[0]['arguments']), ALLOWED_SAVE_PROJECT_KEYS)
+            self.assertEqual(ops[1]['kind'], 'create_parent')
+            self.assertEqual(ops[2]['kind'], 'create_child')
+
+            expected_plan_file = root / 'expected-missing-proj-plan.json'
+            expected_plan_file.write_text(mcp_plan_proc.stdout, encoding='utf-8')
+
+            # mcp-verify against pre-apply snapshot fails (project_exists=False + missing issues)
+            pre_verify = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'mcp-verify',
+                    '--root', str(repo), '--expected-plan', str(expected_plan_file),
+                    '--live-snapshot', str(snap_false_path), '--no-fetch-prs',
+                ],
+                env=env_clean,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(pre_verify.returncode, 1)
+
+            # Simulate save_project + save_issue execution and verify mcp-verify passes (exit 0)
+            post_snap_path = root / 'snap-created-project.json'
+            post_snap_path.write_text(
+                json.dumps({
+                    **missing_proj_snap,
+                    'project_exists': True,
+                    'project': {'id': 'proj-mini-ci-uuid', 'name': 'mini-ci'},
+                    'issues': [
+                        {
+                            'id': 'INA-4001',
+                            'uuid': 'uuid-mini-parent',
+                            'title': ops[1]['arguments']['title'],
+                            'description': ops[1]['arguments']['description'],
+                            'status': ops[1]['arguments']['state'],
+                            'statusType': 'started',
+                            'priority': ops[1]['arguments']['priority'],
+                            'parentId': None,
+                        },
+                        {
+                            'id': 'INA-4002',
+                            'uuid': 'uuid-mini-child',
+                            'title': ops[2]['arguments']['title'],
+                            'description': ops[2]['arguments']['description'],
+                            'status': ops[2]['arguments']['state'],
+                            'statusType': 'completed',
+                            'priority': ops[2]['arguments']['priority'],
+                            'parentId': 'uuid-mini-parent',
+                        },
+                    ],
+                }),
+                encoding='utf-8',
+            )
+            post_verify = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'mcp-verify',
+                    '--root', str(repo), '--expected-plan', str(expected_plan_file),
+                    '--live-snapshot', str(post_snap_path), '--no-fetch-prs',
+                ],
+                env=env_clean,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(post_verify.returncode, 0, post_verify.stdout + post_verify.stderr)
+            self.assertTrue(json.loads(post_verify.stdout)['ok'])
+
+            # When project_exists is True (or omitted), save_project is omitted
+            snap_true_path = root / 'snap-existing-project.json'
+            snap_true_path.write_text(
+                json.dumps({**missing_proj_snap, 'project_exists': True}),
+                encoding='utf-8',
+            )
+            mcp_plan_existing = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'mcp-plan',
+                    '--root', str(repo), '--live-snapshot', str(snap_true_path), '--no-fetch-prs',
+                ],
+                env=env_clean,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(mcp_plan_existing.returncode, 0)
+            existing_ops = json.loads(mcp_plan_existing.stdout)['mcp_operations']
+            self.assertTrue(all(op['tool'] != 'save_project' for op in existing_ops))
+
+            # Incomplete snapshot on a 0-plan repository fails (exit 1, ok=False) and emits 0 save_project ops
+            zero_plan_repo = root / 'english'
+            (zero_plan_repo / 'plans' / 'active').mkdir(parents=True)
+            (zero_plan_repo / '.agents').mkdir(parents=True)
+            (zero_plan_repo / '.agents' / 'plans-linear.json').write_text(
+                json.dumps({
+                    'schema_version': 1,
+                    'enabled': True,
+                    'repo_key': 'local/english',
+                    'team_key': 'INA',
+                    'project': 'english',
+                }),
+                encoding='utf-8',
+            )
+            incomplete_zero_snap = root / 'snap-incomplete-zero-plan.json'
+            incomplete_zero_snap.write_text(
+                json.dumps({
+                    **missing_proj_snap,
+                    'complete': False,
+                    'hasNextPage': True,
+                    'project': {'id': '', 'name': 'english'},
+                }),
+                encoding='utf-8',
+            )
+            mcp_incomplete_zero = subprocess.run(
+                [
+                    sys.executable, '-B', str(script), 'mcp-plan',
+                    '--root', str(zero_plan_repo), '--live-snapshot', str(incomplete_zero_snap),
+                    '--no-fetch-prs',
+                ],
+                env=env_clean,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                mcp_incomplete_zero.returncode,
+                1,
+                mcp_incomplete_zero.stdout + mcp_incomplete_zero.stderr,
+            )
+            inc_zero_env = json.loads(mcp_incomplete_zero.stdout)
+            self.assertFalse(inc_zero_env['ok'])
+            self.assertEqual(inc_zero_env['mcp_operations'], [])
+            self.assertTrue(
+                any(c.startswith('CONFLICT_INCOMPLETE_SNAPSHOT') for c in inc_zero_env['conflicts']),
+                inc_zero_env['conflicts'],
+            )
+            self.assertEqual(
+                sync_plans_linear._build_mcp_operations(
+                    'INA',
+                    'english',
+                    reconciler.SyncPlan('local/english', 'english', 'INA', (), (), (), ()),
+                    [],
+                    project_exists=False,
+                    snapshot_complete=False,
+                ),
+                [],
+            )
 
 
 if __name__ == '__main__':
