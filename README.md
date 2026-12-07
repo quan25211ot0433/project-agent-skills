@@ -11,6 +11,8 @@ and inspect the [source provenance](source-provenance.json) before installing.
 | [ship-to-main](skills/ship-to-main/SKILL.md) | Project-aware shipping with revision-bound CI and integration proof; discovers required project gates and preserves owned verification worktrees. |
 | [clean-worktree](skills/clean-worktree/SKILL.md) | Project-aware retirement with ignored-state preservation, custody and integration proof; preserves resources when ownership or proof is unresolved. |
 
+Standalone portable skills ([`plans-linear-sync`](skills/plans-linear-sync/SKILL.md) and [`clean-prs`](skills/clean-prs/SKILL.md)) install independently into `<project>/.agents/skills/<name>` via `python3 -B skills/<name>/scripts/install_skill.py --project <repo-root> --apply` (`--check` to verify) without changing the four-bundle `.agents/project-skills.json` v1 receipt.
+
 The root executable accepts a clean local Git source or a public GitHub snapshot:
 
 ```bash

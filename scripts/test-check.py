@@ -81,6 +81,10 @@ class CheckTests(unittest.TestCase):
             'skills/plans-linear-sync/scripts/test-plans-linear-scanner.py',
             'skills/plans-linear-sync/scripts/test-plans-linear-reconciler.py',
             'skills/plans-linear-sync/scripts/test-plans-linear-graphql.py',
+            'skills/clean-prs/scripts/test-clean-prs-baseline.py',
+            'skills/clean-prs/scripts/test-clean-prs-inventory.py',
+            'skills/clean-prs/scripts/test-clean-prs-plan-writer.py',
+            'skills/clean-prs/scripts/test-clean-prs-install.py',
         ))
 
 
