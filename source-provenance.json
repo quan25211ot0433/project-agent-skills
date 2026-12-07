@@ -35,7 +35,7 @@
       "path": "README.md",
       "origin": "project-agent-skills@4c7f8290c2629da6841f3e4ef71eb1862033e4a6/README.md",
       "original_sha256": "840775b6304fe43b5d202093dd2a8eb42bb19f14a9312b4bdea13adfd20256fa",
-      "public_sha256": "9c1b02a58d2832b125aaa0d69a94311e17207673fb1d28aa89c717d3f4eecc9c",
+      "public_sha256": "afaa73a665cfab9ae54b31541f6a8615564adfa5057e7ebf0b25c79c21284744",
       "transformations": [
         {
           "type": "maintained-distribution-file",
@@ -45,6 +45,16 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "c4aa14ec309bb943b157cef684d456eb6c91f0b0329b7fa1c53c3019ea57ea05",
           "description": "Maintain portable project requirements, nonmutating preservation checks or their distribution evidence; preserve original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "9c1b02a58d2832b125aaa0d69a94311e17207673fb1d28aa89c717d3f4eecc9c",
+          "description": "Register clean-prs portable skill bundle and required unittest suites."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "5e32c27c21d0bd8f9aca50f63717b83e36b846e874cfaa358d8e19d4f9ee1d25",
+          "description": "Independent review fixes for clean-prs documentation and suite coverage."
         }
       ]
     },
@@ -118,7 +128,7 @@
       "path": "scripts/check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
-      "public_sha256": "4129992c10fa7a075467211dfcf0cccde531c85415a85801b32319ec2bc017a1",
+      "public_sha256": "11df84b1325c30ab16789ccabf695e107f0ec3ece1140ea1b2843f7726e6f251",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -133,6 +143,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "e869ccbea2f36000a042738cd6b68eeae838ecbed7817d00483f07e1ee441dfc",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "4129992c10fa7a075467211dfcf0cccde531c85415a85801b32319ec2bc017a1",
+          "description": "Register clean-prs portable skill bundle and required unittest suites."
         }
       ]
     },
@@ -227,7 +242,7 @@
       "path": "scripts/test-check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
-      "public_sha256": "1d170cb7bafe87e8182a46f86a30930a93e8a03197e1d7a1c255f37b1c8aa65b",
+      "public_sha256": "96fa8d19ca8f38e6d24f7bab5153975a7a6bb3e333d53c70dfdc309fd764a29c",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -242,6 +257,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "58c24a19e21e76a8820486db4faf7605e53992a1951d7f3edd5021ed91184d64",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "1d170cb7bafe87e8182a46f86a30930a93e8a03197e1d7a1c255f37b1c8aa65b",
+          "description": "Register clean-prs portable skill bundle and required unittest suites."
         }
       ]
     },
@@ -312,6 +332,138 @@
         {
           "type": "inventory-coverage-reconciliation",
           "description": "Record an existing compatible distribution file."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/SKILL.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "c76e875293fe7fa75d1aa870404b4bc3b9bcbc43f2b980bff342d2afdf05bb02",
+      "public_sha256": "c76e875293fe7fa75d1aa870404b4bc3b9bcbc43f2b980bff342d2afdf05bb02",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/references/plan-and-register-schema.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "df11f025870441affcd7a7bbb73b47fefc6bf1e3f55fc8ee5bd0877a682c8f48",
+      "public_sha256": "df11f025870441affcd7a7bbb73b47fefc6bf1e3f55fc8ee5bd0877a682c8f48",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/baseline_scanner.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "d33c55a6f4f940ecdc07b555e9c1845766376734e17f5b99f495be418e167c30",
+      "public_sha256": "d33c55a6f4f940ecdc07b555e9c1845766376734e17f5b99f495be418e167c30",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/clean_prs.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "e48c1b2e9bb91ba6357957fa869416cca6b211bbe5f0cf9a86335475e97fd704",
+      "public_sha256": "e48c1b2e9bb91ba6357957fa869416cca6b211bbe5f0cf9a86335475e97fd704",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/gh_inventory.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "21d0066f7fd8436b611554a3dc7daba43868152a34eb42edc62683bc7671494e",
+      "public_sha256": "21d0066f7fd8436b611554a3dc7daba43868152a34eb42edc62683bc7671494e",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/install_skill.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "dd7bea36e72ff1d937bd6896b7ea994329ae094bc9dbaf49dd8e6447dd014a71",
+      "public_sha256": "dd7bea36e72ff1d937bd6896b7ea994329ae094bc9dbaf49dd8e6447dd014a71",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/plan_writer.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "304bb360342abbcc370c81fc1f03124f6463ecc0935f5f5315875f7afb1deb89",
+      "public_sha256": "304bb360342abbcc370c81fc1f03124f6463ecc0935f5f5315875f7afb1deb89",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/test-clean-prs-baseline.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "0cdd829b722f4904cb5053d1f7683bc51ea852434f39b5896403e5168938bf07",
+      "public_sha256": "0cdd829b722f4904cb5053d1f7683bc51ea852434f39b5896403e5168938bf07",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/test-clean-prs-install.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "b6b3e258a2a87ea2e020d22e0fae7023fb0d6efedd820601dda41e9869fe7c0e",
+      "public_sha256": "b6b3e258a2a87ea2e020d22e0fae7023fb0d6efedd820601dda41e9869fe7c0e",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/test-clean-prs-inventory.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "5d0d563985b93abe08f3e1a67a49efd818c926962adf106b4b1d2da60962772c",
+      "public_sha256": "5d0d563985b93abe08f3e1a67a49efd818c926962adf106b4b1d2da60962772c",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/scripts/test-clean-prs-plan-writer.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "47eaca2ca9396edff73e1d89cd3a078e720e5635424334b58560578a45f231da",
+      "public_sha256": "47eaca2ca9396edff73e1d89cd3a078e720e5635424334b58560578a45f231da",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
         }
       ]
     },
@@ -1230,6 +1382,14 @@
           "Allow empty never-initialized linked-worktree gitlink directories and gitignored verification outputs in worktree-preflight.py while preserving deinitialized submodules and unknown ignored files",
           "Batch-reclaim ALREADY_MERGED_CLEAN worktrees upfront in clean-worktree before Phase 2 ship-to-main",
           "Align ship-to-main and clean-worktree Stage 5/6 guidance with ci-release.yml push-scope on main and secondary Linux workers"
+        ]
+      },
+      {
+        "date": "2026-12-07",
+        "base_commit": "87e4cef1e2a5ed8a71d8528a15bcb26db5a5ef4e",
+        "changes": [
+          "Add portable clean-prs skill bundle for deterministic PR plan synchronization and min-delivery PR audit/remediation",
+          "Register four clean-prs unittest suites in scripts/check.py and refresh distribution provenance"
         ]
       }
     ]
