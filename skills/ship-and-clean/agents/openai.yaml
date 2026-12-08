@@ -1,0 +1,7 @@
+interface:
+  display_name: "Ship and Clean"
+  short_description: "Ship an existing branch/worktree/PR to main and clean up, or start a one-gate ship-and-clean task"
+  default_prompt: "Use $ship-and-clean to ship and retire the target worktree/PR or run a new task under ship-and-clean."
+
+policy:
+  allow_implicit_invocation: false

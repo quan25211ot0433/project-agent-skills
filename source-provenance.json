@@ -35,7 +35,7 @@
       "path": "README.md",
       "origin": "project-agent-skills@4c7f8290c2629da6841f3e4ef71eb1862033e4a6/README.md",
       "original_sha256": "840775b6304fe43b5d202093dd2a8eb42bb19f14a9312b4bdea13adfd20256fa",
-      "public_sha256": "afaa73a665cfab9ae54b31541f6a8615564adfa5057e7ebf0b25c79c21284744",
+      "public_sha256": "a27867238b7a72aa0edec492767256572eb893fbf90c61b569c05e842d20aabe",
       "transformations": [
         {
           "type": "maintained-distribution-file",
@@ -55,6 +55,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "5e32c27c21d0bd8f9aca50f63717b83e36b846e874cfaa358d8e19d4f9ee1d25",
           "description": "Independent review fixes for clean-prs documentation and suite coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "afaa73a665cfab9ae54b31541f6a8615564adfa5057e7ebf0b25c79c21284744",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -128,7 +133,7 @@
       "path": "scripts/check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
-      "public_sha256": "11df84b1325c30ab16789ccabf695e107f0ec3ece1140ea1b2843f7726e6f251",
+      "public_sha256": "af257b39eb24c071a407ecf3ef0738a51d4a72bf476c1871a065fcec62cc27a7",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -148,6 +153,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "4129992c10fa7a075467211dfcf0cccde531c85415a85801b32319ec2bc017a1",
           "description": "Register clean-prs portable skill bundle and required unittest suites."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "11df84b1325c30ab16789ccabf695e107f0ec3ece1140ea1b2843f7726e6f251",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -242,7 +252,7 @@
       "path": "scripts/test-check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
-      "public_sha256": "96fa8d19ca8f38e6d24f7bab5153975a7a6bb3e333d53c70dfdc309fd764a29c",
+      "public_sha256": "6bc92508e6d04019d3362c5804773cbbf5c172b7bfdd2d9b1355674579e1b16d",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -262,6 +272,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "1d170cb7bafe87e8182a46f86a30930a93e8a03197e1d7a1c255f37b1c8aa65b",
           "description": "Register clean-prs portable skill bundle and required unittest suites."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "96fa8d19ca8f38e6d24f7bab5153975a7a6bb3e333d53c70dfdc309fd764a29c",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -339,11 +354,28 @@
       "path": "skills/clean-prs/SKILL.md",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "c76e875293fe7fa75d1aa870404b4bc3b9bcbc43f2b980bff342d2afdf05bb02",
-      "public_sha256": "c76e875293fe7fa75d1aa870404b4bc3b9bcbc43f2b980bff342d2afdf05bb02",
+      "public_sha256": "71137352c05372bbb6bcb66652e69f2c5849c2aa8a3641a34331662bacf0d5f0",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "c76e875293fe7fa75d1aa870404b4bc3b9bcbc43f2b980bff342d2afdf05bb02",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-prs/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "9866d1e439379473e58efadfe451bc6b81f118fbdee6f02bb4abcf8216d332a3",
+      "public_sha256": "9866d1e439379473e58efadfe451bc6b81f118fbdee6f02bb4abcf8216d332a3",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -399,11 +431,16 @@
       "path": "skills/clean-prs/scripts/install_skill.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "dd7bea36e72ff1d937bd6896b7ea994329ae094bc9dbaf49dd8e6447dd014a71",
-      "public_sha256": "dd7bea36e72ff1d937bd6896b7ea994329ae094bc9dbaf49dd8e6447dd014a71",
+      "public_sha256": "862f3905c8c1135b361550d160c2137a05414fbd36644264f43925d40b4bed62",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "dd7bea36e72ff1d937bd6896b7ea994329ae094bc9dbaf49dd8e6447dd014a71",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -435,11 +472,16 @@
       "path": "skills/clean-prs/scripts/test-clean-prs-install.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "b6b3e258a2a87ea2e020d22e0fae7023fb0d6efedd820601dda41e9869fe7c0e",
-      "public_sha256": "b6b3e258a2a87ea2e020d22e0fae7023fb0d6efedd820601dda41e9869fe7c0e",
+      "public_sha256": "86a7fe0dabf089e5d508a3077e7c326defaeb24b3c3fe5a9b9165d2f8f36603f",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable clean-prs PR plan sync, min-delivery audit/remediation workflow, atomic installer, or unit test authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "b6b3e258a2a87ea2e020d22e0fae7023fb0d6efedd820601dda41e9869fe7c0e",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -471,7 +513,7 @@
       "path": "skills/clean-worktree/SKILL.md",
       "origin": "inailso/.agents/skills/clean-worktree/SKILL.md",
       "original_sha256": "80de58cdbacccc55161bc984b52e453223879650455ac3736900e5804609e24a",
-      "public_sha256": "5291deb99bfaa358af12b18e498b8758a5310cdfcfb40ac5fca85b946739a6f9",
+      "public_sha256": "10a3efc121c150e3b8c878d7701a8752286f42bff23faf6c1686ffc3edd10ea8",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -515,6 +557,23 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "f21396664ecf285e6948b2d53eb1894f95f86e7e0ad3497f84b97adddca06fe4",
           "description": "Align ship-to-main and clean-worktree with pnpm delivery:autopilot, linear MERGE_SHA~1 == PR_BASE_SHA push-scope Stage 6 fast-path, and CWD-safe --retire-mode=auto (--park-on-main) Orca parking."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "5291deb99bfaa358af12b18e498b8758a5310cdfcfb40ac5fca85b946739a6f9",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/clean-worktree/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "53ac1d58c355a0f68aba54b649dd186f8cc2fc70035bc6a602edad9138324376",
+      "public_sha256": "53ac1d58c355a0f68aba54b649dd186f8cc2fc70035bc6a602edad9138324376",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -534,7 +593,7 @@
       "path": "skills/min-delivery/README.md",
       "origin": "personal-codex-skills/min-delivery/README.md",
       "original_sha256": "f7968bca3186ee12fa094a6c505ae6e7d577aa1b4d1ad3d558044857d6d67af2",
-      "public_sha256": "20604e227d955eac0b9249622814e300712e10682ace461a24ed747c98eb9d17",
+      "public_sha256": "8f9aca7b570bd5b7e40460d0999a3c6a106986bb50779715e68a7a55f4382e4d",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -570,6 +629,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "13e1ea40d00dcfa7f299ab9f5fed40f61c34a257583b1a357a5855c348433a15",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "20604e227d955eac0b9249622814e300712e10682ace461a24ed747c98eb9d17",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -577,7 +641,7 @@
       "path": "skills/min-delivery/SKILL.md",
       "origin": "personal-codex-skills/min-delivery/SKILL.md",
       "original_sha256": "bbdc51645c556b7191780ae1db5a97dad3d451e4d367841f2c2a7ecff22082d6",
-      "public_sha256": "71cf220704a7f7d48fc139551ee2f158d8fb2bf00db49ebf8b8dc1530459eb48",
+      "public_sha256": "222e2b7d8853654b27a64fbc768ed05f857c4ef14b59c28c9612126c1983be99",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -618,6 +682,23 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "6d8017a79497555f1ab28d92adc70189a72edfafb4faa3f3abaae58602d37bcf",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "71cf220704a7f7d48fc139551ee2f158d8fb2bf00db49ebf8b8dc1530459eb48",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "c1faa73248bacca79141212b364861d0bfa6d63864512e0a9ed3468b361fc5b3",
+      "public_sha256": "c1faa73248bacca79141212b364861d0bfa6d63864512e0a9ed3468b361fc5b3",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -625,7 +706,7 @@
       "path": "skills/min-delivery/evals/evals.json",
       "origin": "personal-codex-skills/min-delivery/evals/evals.json",
       "original_sha256": "5ad3183eb776819e81c5f8e6505607ce2f17d3e2d25dae0a77501ff3c596fc46",
-      "public_sha256": "48058cde8aa940bce310a8458444b1fe0a8916f7159f9839170c32f9211a3c25",
+      "public_sha256": "f8db543337d65a32286dd35cb01bd5ebbdac4c5bb63ec464260e96c7d426b86c",
       "transformations": [
         {
           "type": "follow-up-loop-maintenance",
@@ -656,6 +737,23 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "98d637206d2a89a900bf8b5d216c02684323c667976485ec0d59e3b8a663e552",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "48058cde8aa940bce310a8458444b1fe0a8916f7159f9839170c32f9211a3c25",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/min-delivery/references/auto-recommended.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "9804785435413e3c389f5ff440705a6d0f5e5693bf60a52c04ad51a2fdaab9dc",
+      "public_sha256": "9804785435413e3c389f5ff440705a6d0f5e5693bf60a52c04ad51a2fdaab9dc",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -663,7 +761,7 @@
       "path": "skills/min-delivery/references/follow-up-loop.md",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "04c877d0573b02db1a0a711982b02fd23de57e3e4ed62324cab3ec9dd9424606",
-      "public_sha256": "a4cd1e9519ec13c4c9ffb3fd2f66925cc4e93e786a07dc63d7b1cb866607f8e2",
+      "public_sha256": "2069b605a21a71c87acf5d781815b0001d39972bf28246c8a19b78202fa21e93",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -673,6 +771,11 @@
           "type": "follow-up-loop-maintenance",
           "previous_public_sha256": "04c877d0573b02db1a0a711982b02fd23de57e3e4ed62324cab3ec9dd9424606",
           "description": "Make loop-to-done default with no item cap, add --no-follow-up, scope discovery, anti-churn guard, and BOUNDARY_REACHED worktree retention."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "a4cd1e9519ec13c4c9ffb3fd2f66925cc4e93e786a07dc63d7b1cb866607f8e2",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -680,11 +783,16 @@
       "path": "skills/min-delivery/references/linear-session-report.md",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "96a8f2d20ceeb0720aab9f2c617bc99530821c12e2dc99bce88dad292bd3a4f4",
-      "public_sha256": "96a8f2d20ceeb0720aab9f2c617bc99530821c12e2dc99bce88dad292bd3a4f4",
+      "public_sha256": "63d1136fbad6402d45af4b974bdd0d2927615eeb0c49f8e954870c0358d0f124",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "96a8f2d20ceeb0720aab9f2c617bc99530821c12e2dc99bce88dad292bd3a4f4",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -692,7 +800,7 @@
       "path": "skills/min-delivery/references/runtime-adapters.md",
       "origin": "personal-codex-skills/min-delivery/references/runtime-adapters.md",
       "original_sha256": "bfe38f37a6ba391239a2235303c4bc37a288a91c46ddc4d95424735e502c3c54",
-      "public_sha256": "49d517114526077db077abf23a006ccd7f6b98d63f3492575205c7deb2be1f27",
+      "public_sha256": "8b9593413eaeb75c363c9c2ba554acd8c9ce22f3ac7b58fecd00a00950ad1917",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -708,6 +816,11 @@
           "type": "project-local-safety-maintenance",
           "previous_public_sha256": "9e123696f831b6301a8223498bde60e5e9c88fd8e44be772a8d6ed744649676d",
           "description": "Adopt unified session-first model inheritance with explicit Antigravity Model: \"inherit\" and effort-scaled Codex gpt-6-luna / gpt-5.6-terra live-catalog fallbacks; retain 1.5.0 metadata."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "49d517114526077db077abf23a006ccd7f6b98d63f3492575205c7deb2be1f27",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -715,12 +828,17 @@
       "path": "skills/min-delivery/references/stage-roles.md",
       "origin": "personal-codex-skills/min-delivery/references/stage-roles.md",
       "original_sha256": "21c59f77280edb3260f023eaf6f3116b52fcab6fe0eab52e621a06d59737e78c",
-      "public_sha256": "f49a33110c2aa50bfb16abb013277c45a084154ba2af997f43640a4d7fb25d96",
+      "public_sha256": "b4faa07241b6dbe8228921009a470ed753355c3fa1d1427252d57da61ee3a11a",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
           "previous_public_sha256": "21c59f77280edb3260f023eaf6f3116b52fcab6fe0eab52e621a06d59737e78c",
           "description": "Adopt unified session-first model inheritance with explicit Antigravity Model: \"inherit\" and effort-scaled Codex gpt-6-luna / gpt-5.6-terra live-catalog fallbacks; retain 1.5.0 metadata."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "f49a33110c2aa50bfb16abb013277c45a084154ba2af997f43640a4d7fb25d96",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -728,7 +846,7 @@
       "path": "skills/min-delivery/release-manifest.json",
       "origin": "personal-codex-skills/min-delivery/release-manifest.json",
       "original_sha256": "0da09f70d12da33d758cac87dc2c5d7423c123e29bb48b34e7d55ed8e154b8ce",
-      "public_sha256": "d102528fa4e708e664a763bd2c5020c46b9831a66bbb0699991b70dd85b33b5b",
+      "public_sha256": "5b1ca962c54d7372c4fe0c19dd4dcc3d3fdcb60f7cc278f102bbff7d0b973e14",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -774,6 +892,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "9146a36991164f2b2e5632242bb996c15f062e1318be02114d87157426458642",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "d102528fa4e708e664a763bd2c5020c46b9831a66bbb0699991b70dd85b33b5b",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -781,11 +904,16 @@
       "path": "skills/min-delivery/scripts/linear-session-report.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "b863472e93d2660e92ab5815874e7ff605ca8604740d1bc8d19f0a7bd09f48ee",
-      "public_sha256": "b863472e93d2660e92ab5815874e7ff605ca8604740d1bc8d19f0a7bd09f48ee",
+      "public_sha256": "aee835e5b5cb8d76ececa4d4527e0d1ce9349a695d317d46005478684c119bf4",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "b863472e93d2660e92ab5815874e7ff605ca8604740d1bc8d19f0a7bd09f48ee",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -793,11 +921,16 @@
       "path": "skills/min-delivery/scripts/linear_report_format.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "edf5a5b578387e3401b4463764f0f1d03c02864910468649b70145035b32e0af",
-      "public_sha256": "edf5a5b578387e3401b4463764f0f1d03c02864910468649b70145035b32e0af",
+      "public_sha256": "68e7073397ffe0df256bfdd199f81f4b51c862cc94e72409b75da55b6ea89c6e",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "edf5a5b578387e3401b4463764f0f1d03c02864910468649b70145035b32e0af",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -830,7 +963,7 @@
       "path": "skills/min-delivery/scripts/test-bundle-policies.py",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "d9b611dadd5ca6e3c62aea3dc094b6ac6c8f92920d3d842a9da7a9f2e4323748",
-      "public_sha256": "fdead6b397f138940dd8a2f0a1899b453f7966a42a086f661910cb61cdee11b1",
+      "public_sha256": "c22554a078950fbcdb88efe22184820edf65109191f3a036865dadcb7b532e97",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -870,6 +1003,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "10d3e02adb47c1e1dab9ed1e8b52f71471b644ea9840123cf508b85443ca970d",
           "description": "Add portable Linear [Report] session tracking contract, flags, and suite registration; retain 1.5.0 metadata and original provenance."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "fdead6b397f138940dd8a2f0a1899b453f7966a42a086f661910cb61cdee11b1",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -877,11 +1015,16 @@
       "path": "skills/min-delivery/scripts/test-evals.py",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "1befc6d2e03e73704547b72b0c971e8f6a39f6e543ea4765c4da2215719430f1",
-      "public_sha256": "1befc6d2e03e73704547b72b0c971e8f6a39f6e543ea4765c4da2215719430f1",
+      "public_sha256": "6df8928718e596d5aef9291e1229877d6f7c70cfd98cb23ce7268253cdd444a5",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable shipping contract, evaluation inputs, real distribution verification or repository CI authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "1befc6d2e03e73704547b72b0c971e8f6a39f6e543ea4765c4da2215719430f1",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -889,11 +1032,16 @@
       "path": "skills/min-delivery/scripts/test-linear-session-report.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "611ffa253274ce22d84878fa453fa5e4c259a263514c970a3e041cc3290bfc90",
-      "public_sha256": "611ffa253274ce22d84878fa453fa5e4c259a263514c970a3e041cc3290bfc90",
+      "public_sha256": "c766f2cb752a7f6e642965a0f36f0c8d6e982f2b653227dde51f15aa887229a1",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable Linear [Report] session tracking helper, reference contract, or regression suite authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "611ffa253274ce22d84878fa453fa5e4c259a263514c970a3e041cc3290bfc90",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -973,7 +1121,7 @@
       "path": "skills/next-step/SKILL.md",
       "origin": "personal-codex-skills/next-step/SKILL.md",
       "original_sha256": "fcda909e498e30ff8896f46bf066956e7fab09c09eeac39ca935741f3bb3f482",
-      "public_sha256": "ed8f845b449e17bcdd17c16bf5afde49c8365abb95f0f92b347cf76a1b94e5cf",
+      "public_sha256": "3679e24a274f216d19b2f9f5e0fa0d588327516afcd8082d2dd79b5a108c864e",
       "transformations": [
         {
           "type": "follow-up-loop-feature",
@@ -984,6 +1132,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "880355ffdea3f4440f08dfda7a5ee7c22c016c62087293d862edc8f0b21b6519",
           "description": "Formalize authority ladder, worktree retention, retry budget, and evaluation test runner."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "ed8f845b449e17bcdd17c16bf5afde49c8365abb95f0f92b347cf76a1b94e5cf",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -993,6 +1146,54 @@
       "original_sha256": "8d052e567ce46ff0f79faa85d2d69095898f5bde167a6e2c47574ee948969de7",
       "public_sha256": "8d052e567ce46ff0f79faa85d2d69095898f5bde167a6e2c47574ee948969de7",
       "transformations": []
+    },
+    {
+      "path": "skills/one-gate/SKILL.md",
+      "origin": "inailso/.agents/skills/one-gate/SKILL.md",
+      "original_sha256": "5bcac4aaf294a0b87dcc1b79ce0ca681f8de881b18d2ce4c979c26ecaef95551",
+      "public_sha256": "0591b8ac623035abf63670810c8555d18c605d2291d85d81fd9c94dfb5d605c5",
+      "transformations": [
+        {
+          "type": "portable-project-adaptation",
+          "description": "Adapt Inailso skill bundle into portable standalone distribution with Auto-Recommended Selected Answers reporting and non-autopilot fallback."
+        }
+      ]
+    },
+    {
+      "path": "skills/one-gate/agents/openai.yaml",
+      "origin": "inailso/.agents/skills/one-gate/agents/openai.yaml",
+      "original_sha256": "7762b12265c4af1c637095753782b31431c6590ee0922127af0008199b0a93e7",
+      "public_sha256": "afff7d0b62c12987fc2cc0412d3b3f3bfe936e5cb5f6dee0f8d451266a6aa30f",
+      "transformations": [
+        {
+          "type": "portable-project-adaptation",
+          "description": "Adapt Inailso skill bundle into portable standalone distribution with Auto-Recommended Selected Answers reporting and non-autopilot fallback."
+        }
+      ]
+    },
+    {
+      "path": "skills/one-gate/scripts/install_skill.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "eb703894f4cc32fdf12037913503f4ccd17638c2507fc20dfeeb336f6b7345c6",
+      "public_sha256": "eb703894f4cc32fdf12037913503f4ccd17638c2507fc20dfeeb336f6b7345c6",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/one-gate/scripts/test-one-gate-install.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "7f12e72f31e74a9612a424a1f585bd02080ec0745b55c54a99c1bf00c3df8391",
+      "public_sha256": "7f12e72f31e74a9612a424a1f585bd02080ec0745b55c54a99c1bf00c3df8391",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
     },
     {
       "path": "skills/plans-linear-sync/SKILL.md",
@@ -1008,6 +1209,18 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "cf2ff5ebc5e9130d24867e163ed934a7871445da7328525e031996f60a606548",
           "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
+        }
+      ]
+    },
+    {
+      "path": "skills/plans-linear-sync/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "5c799ae7f8abad0a8369faadd466e80613c320ed64f337e74cbfebba384602b6",
+      "public_sha256": "5c799ae7f8abad0a8369faadd466e80613c320ed64f337e74cbfebba384602b6",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -1049,11 +1262,16 @@
       "path": "skills/plans-linear-sync/scripts/install_skill.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "22ce07d54868dcd1f6ea837b1a57da0efcd4642f4311bbc61be70b69e72316e7",
-      "public_sha256": "22ce07d54868dcd1f6ea837b1a57da0efcd4642f4311bbc61be70b69e72316e7",
+      "public_sha256": "6d80966e8ce87e518b2b2e374b2eb568d9d8f3cad03b617e2f5147b51b63025f",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Portable multi-repository plans-to-Linear synchronization skill, stdlib engine, and unit/integration suites authored in this distribution."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "22ce07d54868dcd1f6ea837b1a57da0efcd4642f4311bbc61be70b69e72316e7",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -1146,7 +1364,7 @@
       "path": "skills/plans-linear-sync/scripts/test-plans-linear-graphql.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
-      "public_sha256": "24d33a47b13ef6c98e5c47a3552d1efe604909e70031e0474a4452f424974a72",
+      "public_sha256": "efdd9b9216154617a8a4a3f642233d9165a72141014b30f60c76328251489025",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -1156,6 +1374,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "de2c0f297c8e4b616f7f158507a821ffe87457b2fe304db7e9581551ea6778e3",
           "description": "Extend plans-linear-sync v1.1 with opt-in non-Git discovery, custom/root plan layouts, parent_only_plan_globs rollups, and idempotent Linear project creation."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "24d33a47b13ef6c98e5c47a3552d1efe604909e70031e0474a4452f424974a72",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },
@@ -1194,10 +1417,58 @@
       ]
     },
     {
+      "path": "skills/ship-and-clean/SKILL.md",
+      "origin": "inailso/.agents/skills/ship-and-clean/SKILL.md",
+      "original_sha256": "e681b8e2e5e16f15bf20879a90daf177b6b730ecde1166929bafbe6f3ea0c923",
+      "public_sha256": "05ee1b5381590d869cd51bc436fc6302ad4fe7a2caf5fa99ec4b918f76ce5fab",
+      "transformations": [
+        {
+          "type": "portable-project-adaptation",
+          "description": "Adapt Inailso skill bundle into portable standalone distribution with Auto-Recommended Selected Answers reporting and non-autopilot fallback."
+        }
+      ]
+    },
+    {
+      "path": "skills/ship-and-clean/agents/openai.yaml",
+      "origin": "inailso/.agents/skills/ship-and-clean/agents/openai.yaml",
+      "original_sha256": "cf7e83075177ab4509a77c5713742941c1dfe1e01af50b3b31571f7ffece4fd7",
+      "public_sha256": "cf7e83075177ab4509a77c5713742941c1dfe1e01af50b3b31571f7ffece4fd7",
+      "transformations": [
+        {
+          "type": "portable-project-adaptation",
+          "description": "Adapt Inailso skill bundle into portable standalone distribution with Auto-Recommended Selected Answers reporting and non-autopilot fallback."
+        }
+      ]
+    },
+    {
+      "path": "skills/ship-and-clean/scripts/install_skill.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "27a497877c799fdc9cd40c8176983a112e89fb21e087312d8745f5cbd4d6efb0",
+      "public_sha256": "27a497877c799fdc9cd40c8176983a112e89fb21e087312d8745f5cbd4d6efb0",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/ship-and-clean/scripts/test-ship-and-clean-install.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "09c33625cfa72eb80b627bc8463eb2ec7c58dcd8a5c28dbd734d60784451c286",
+      "public_sha256": "09c33625cfa72eb80b627bc8463eb2ec7c58dcd8a5c28dbd734d60784451c286",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
       "path": "skills/ship-to-main/SKILL.md",
       "origin": "inailso/.agents/skills/ship-to-main/SKILL.md",
       "original_sha256": "f6e834575b5cbe3ea942d462365ff986ff4b06ce88f6a36eadf22315579177ea",
-      "public_sha256": "65d8c34a870a6fc2f587659ecf4b0435a7e69fe6552192916e8b831da0f49598",
+      "public_sha256": "32903930868a691853cd333b18f5e087f0f25e07d0a71e6c8680d9b4e76c5fb7",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -1290,6 +1561,23 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "d13646984d46663317593e5feab0fa55318a6476f9c4d386e960fe4ffa33d16f",
           "description": "Add portable plans-linear-sync skill, zero-dependency Python 3 synchronization engine, non-blocking delivery hooks, and 13-suite check inventory."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "65d8c34a870a6fc2f587659ecf4b0435a7e69fe6552192916e8b831da0f49598",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        }
+      ]
+    },
+    {
+      "path": "skills/ship-to-main/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "fc8f8598d7b96e4858df6af649205d2d23343fc58b448f58a27acbdceb7ae403",
+      "public_sha256": "fc8f8598d7b96e4858df6af649205d2d23343fc58b448f58a27acbdceb7ae403",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
         }
       ]
     },

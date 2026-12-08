@@ -141,6 +141,8 @@ pnpm worktree:clean --require-merged --target="<wt-path>" --delete-remote-branch
 |---|---|---|---|---|---|---|
 | `<path>` | `<branch>@<sha>` | `<ALREADY_MERGED_CLEAN \| NEEDS_SHIP_TO_MAIN \| BLOCKED>` | `<#PR -> MERGE_SHA or ancestor>` | `<MAIN_RUN_ID or prior-merged>` | `<yes/yes/yes or preserved (reason)>` | `<refs/cleanworktree-backups/...>` |
 
+4. Append a concise **Selected answers** summary (`auto-recommended`, `user-selected`, `project-default`, or `None` when 0 decision prompts or auto-selected defaults occurred) alongside the Receipt Table.
+
 ## Rationalization Prevention
 
 | Excuse | Reality |

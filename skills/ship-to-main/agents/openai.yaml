@@ -1,0 +1,7 @@
+interface:
+  display_name: "Ship to Main"
+  short_description: "Audit, verify, squash-merge, and run post-merge Stage 6 verification for a branch, worktree, or PR"
+  default_prompt: "Use $ship-to-main to verify, ship, and retire the target branch, worktree, or pull request."
+
+policy:
+  allow_implicit_invocation: false

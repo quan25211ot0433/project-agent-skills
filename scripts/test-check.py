@@ -73,6 +73,7 @@ class CheckTests(unittest.TestCase):
             'scripts/test-project-skills-source.py',
             'skills/min-delivery/scripts/test-sync-installations.py',
             'skills/min-delivery/scripts/test-bundle-policies.py',
+            'skills/min-delivery/scripts/test-evals.py',
             'skills/min-delivery/scripts/test-worktree-preflight.py',
             'skills/min-delivery/scripts/test-linear-session-report.py',
             'scripts/test-check.py',
@@ -85,6 +86,8 @@ class CheckTests(unittest.TestCase):
             'skills/clean-prs/scripts/test-clean-prs-inventory.py',
             'skills/clean-prs/scripts/test-clean-prs-plan-writer.py',
             'skills/clean-prs/scripts/test-clean-prs-install.py',
+            'skills/one-gate/scripts/test-one-gate-install.py',
+            'skills/ship-and-clean/scripts/test-ship-and-clean-install.py',
         ))
 
 

@@ -8,18 +8,33 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+_USERS_PREFIX = '/' + 'Users/'
+_HOME_PREFIX = '/' + 'home/'
+
+
+ALL_SKILLS = (
+    'min-delivery',
+    'next-step',
+    'ship-to-main',
+    'clean-worktree',
+    'plans-linear-sync',
+    'clean-prs',
+    'one-gate',
+    'ship-and-clean',
+)
 
 
 class ResourceTests(unittest.TestCase):
     def test_local_document_links_resolve(self):
-        files = [ROOT / name / 'SKILL.md' for name in
-                 ('min-delivery', 'ship-to-main', 'clean-worktree', 'plans-linear-sync')]
+        files = [ROOT / name / 'SKILL.md' for name in ALL_SKILLS]
         files.append(ROOT / 'min-delivery/references/auto-recommended.md')
         files.append(ROOT / 'ship-to-main/references/project-contract.md')
         files.append(ROOT / 'plans-linear-sync/references/schema-and-mappings.md')
+        files.append(ROOT / 'clean-prs/references/plan-and-register-schema.md')
         for document in files:
             self.assertTrue(document.is_file(), f'missing bundled document: {document}')
-            for destination in re.findall(r'\[[^\]]+\]\(([^)]+)\)', document.read_text()):
+            prose = re.sub(r'`[^`\n]+`', '', re.sub(r'```[\s\S]*?```', '', document.read_text()))
+            for destination in re.findall(r'\[[^\]]+\]\(([^)]+)\)', prose):
                 if '://' in destination or destination.startswith('#'):
                     continue
                 destination = destination.split('#', 1)[0]
@@ -186,7 +201,7 @@ class PolicyTests(unittest.TestCase):
             'conclusion: "skipped"',
         ):
             self.assertIn(required, ship_skill, f'ship-to-main/SKILL.md missing token: {required}')
-        self.assertNotIn('/Users/', ship_skill)
+        self.assertNotIn(_USERS_PREFIX, ship_skill)
 
         clean_skill = (ROOT / 'clean-worktree/SKILL.md').read_text()
         self.assertLessEqual(len(clean_skill.rstrip('\n').split('\n')), 190)
@@ -205,18 +220,28 @@ class PolicyTests(unittest.TestCase):
             'Batch-Reclaim All `ALREADY_MERGED_CLEAN` Worktrees First',
         ):
             self.assertIn(required, clean_skill, f'clean-worktree/SKILL.md missing token: {required}')
-        self.assertNotIn('/Users/', clean_skill)
+        self.assertNotIn(_USERS_PREFIX, clean_skill)
 
     def test_plans_linear_sync_skill_sdo_links_and_delivery_hooks(self):
-        for skill_name in ('min-delivery', 'next-step', 'ship-to-main', 'clean-worktree', 'plans-linear-sync'):
+        for skill_name in ALL_SKILLS:
             skill_dir = ROOT / skill_name
             self.assertTrue(skill_dir.is_dir(), f'missing skill directory: {skill_name}')
             md_files = sorted(skill_dir.rglob('*.md'))
             self.assertTrue(md_files, f'no markdown files in {skill_name}')
             for md_file in md_files:
                 content = md_file.read_text()
-                self.assertNotIn('/Users/', content, f'{md_file} contains literal /Users/ path')
-                self.assertNotIn('/home/', content, f'{md_file} contains literal /home/ path')
+                self.assertNotIn(_USERS_PREFIX, content, f'{md_file} contains workstation user path')
+                self.assertNotIn(_HOME_PREFIX, content, f'{md_file} contains workstation home path')
+            skill_doc = (skill_dir / 'SKILL.md').read_text()
+            fm_match = re.match(r'\A---\n(.*?)\n---\n', skill_doc, re.DOTALL)
+            self.assertIsNotNone(fm_match, f'{skill_name}/SKILL.md missing YAML frontmatter')
+            fm = fm_match.group(1)
+            self.assertLessEqual(len(fm), 1024, f'{skill_name}/SKILL.md frontmatter exceeds 1024 bytes')
+            self.assertRegex(fm, rf'(?m)^name:\s*{re.escape(skill_name)}\s*$')
+            sdo_desc = re.search(r'(?m)^description:\s*"?([^"\n]+)"?\s*$', fm)
+            self.assertIsNotNone(sdo_desc, f'{skill_name}/SKILL.md missing description')
+            self.assertTrue(sdo_desc.group(1).startswith('Use when '),
+                            f'{skill_name}/SKILL.md description must start with "Use when "')
 
         pls_skill_path = ROOT / 'plans-linear-sync/SKILL.md'
         self.assertTrue(pls_skill_path.is_file(), 'missing plans-linear-sync/SKILL.md')
@@ -289,8 +314,8 @@ class PolicyTests(unittest.TestCase):
                        'prepare blocker', 'prepare finalize', 'prepare rebind',
                        '--allow-degraded', 'controller-owned'):
             self.assertIn(phrase, ref, f'linear-session-report.md missing {phrase}')
-        self.assertNotIn('/Users/', ref)
-        self.assertNotIn('/home/', ref)
+        self.assertNotIn(_USERS_PREFIX, ref)
+        self.assertNotIn(_HOME_PREFIX, ref)
         readme = (ROOT / 'min-delivery/README.md').read_text()
         for phrase in ('--no-report', '--new-report', '[Report]'):
             self.assertIn(phrase, readme, f'min-delivery/README.md missing {phrase}')
@@ -337,6 +362,27 @@ class PolicyTests(unittest.TestCase):
 
         stage_roles = (ROOT / 'min-delivery/references/stage-roles.md').read_text().lower()
         self.assertIn('selected defaults', stage_roles)
+
+    def test_sibling_openai_yaml_and_ship_preflight_tokens(self):
+        explicit_only = {'ship-to-main', 'clean-worktree', 'clean-prs', 'one-gate', 'ship-and-clean'}
+        for skill in ALL_SKILLS:
+            yaml_path = ROOT / skill / 'agents/openai.yaml'
+            self.assertTrue(yaml_path.is_file(), f'missing openai.yaml for {skill}')
+            yaml_text = yaml_path.read_text()
+            self.assertRegex(
+                yaml_text,
+                r'(?m)^interface:\n  display_name: ".+"\n  short_description: ".+"\n  default_prompt: ".*\$',
+            )
+            self.assertIn(f'${skill}', yaml_text)
+            expected_imp = 'false' if skill in explicit_only else 'true'
+            self.assertIn(f'allow_implicit_invocation: {expected_imp}', yaml_text)
+        ship = (ROOT / 'ship-to-main/SKILL.md').read_text()
+        for token in ('--strict-verification', '--format-pr-block', 'preflight', 'Selected answers'):
+            self.assertIn(token, ship)
+        for sibling in ('clean-worktree', 'clean-prs'):
+            self.assertIn('Selected answers', (ROOT / sibling / 'SKILL.md').read_text())
+        for portable in ('one-gate', 'ship-and-clean'):
+            self.assertIn('Selected Answers', (ROOT / portable / 'SKILL.md').read_text())
 
 
 if __name__ == '__main__':

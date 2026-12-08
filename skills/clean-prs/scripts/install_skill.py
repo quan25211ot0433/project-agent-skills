@@ -9,10 +9,11 @@ SKILL_NAME = 'clean-prs'
 _IGNORED_NAMES = frozenset({'__pycache__', '.DS_Store'})
 _EXECUTABLE_REL_PATHS = frozenset({'scripts/clean_prs.py', 'scripts/install_skill.py'})
 _SELF_REL_PATH = 'scripts/install_skill.py'
-_SELF_TEMPLATE_SHA256 = '78a17f9893a09432e997ebf7d20473c95e1255f1d2473fef6e0be3f3b0f69432'
+_SELF_TEMPLATE_SHA256 = '22fa1261cf77c473a781307632c138d4d4812c523521fda1275dafb33df68995'
 _SELF_LINE_RE = re.compile(rb"^_SELF_TEMPLATE_SHA256 = '[0-9a-f]{64}'$", re.MULTILINE)
 _EMBEDDED_DIGESTS: dict[str, str] = {
-    'SKILL.md': 'c76e875293fe7fa75d1aa870404b4bc3b9bcbc43f2b980bff342d2afdf05bb02',
+    'SKILL.md': '71137352c05372bbb6bcb66652e69f2c5849c2aa8a3641a34331662bacf0d5f0',
+    'agents/openai.yaml': '9866d1e439379473e58efadfe451bc6b81f118fbdee6f02bb4abcf8216d332a3',
     'references/plan-and-register-schema.md': 'df11f025870441affcd7a7bbb73b47fefc6bf1e3f55fc8ee5bd0877a682c8f48',
     'scripts/baseline_scanner.py': 'd33c55a6f4f940ecdc07b555e9c1845766376734e17f5b99f495be418e167c30',
     'scripts/clean_prs.py': 'e48c1b2e9bb91ba6357957fa869416cca6b211bbe5f0cf9a86335475e97fd704',

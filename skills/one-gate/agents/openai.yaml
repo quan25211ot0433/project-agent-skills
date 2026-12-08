@@ -1,0 +1,7 @@
+interface:
+  display_name: "One-Gate Delivery"
+  short_description: "Deliver a task with a single upfront Design + Plan + Preset approval gate"
+  default_prompt: "Use $one-gate to scope, approve once, and execute this task within the selected preset."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Clean Worktree"
+  short_description: "Classify, land via ship-to-main, and safely retire secondary Git worktrees and branches"
+  default_prompt: "Use $clean-worktree to classify, ship, and retire secondary Git worktrees safely."
+
+policy:
+  allow_implicit_invocation: false

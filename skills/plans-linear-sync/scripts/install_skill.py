@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import sys
@@ -17,6 +18,19 @@ _EXECUTABLE_REL_PATHS = frozenset({
     'scripts/sync_plans_linear.py',
     'scripts/install_skill.py',
 })
+_SELF_REL_PATH = 'scripts/install_skill.py'
+_SELF_TEMPLATE_SHA256 = '58c1dd25f30cc639139adb2b9506663aead0cca2804e42f21d46eaf08c196e33'
+_SELF_LINE_RE = re.compile(rb"^_SELF_TEMPLATE_SHA256 = '[0-9a-f]{64}'$", re.MULTILINE)
+_EMBEDDED_DIGESTS: dict[str, str] = {
+    'SKILL.md': '49bcf13b37c1e8b97b897a601540c95d4391fe9ce7901b89e3f773f68bd707d7',
+    'agents/openai.yaml': '5c799ae7f8abad0a8369faadd466e80613c320ed64f337e74cbfebba384602b6',
+    'references/schema-and-mappings.md': 'bdf4ef1d38b548ce673c314c6ce7635c9e0427c32eeb7495dc3f52e99df52174',
+    'scripts/discovery.py': '9756343aea19b82567e5ddc2205aede6f33f8fdac7cded6752516b94bed6c944',
+    'scripts/linear_graphql.py': '1709e0b510fad5d7848af2fb7c3d513af75ebd2b5dcfdf8836c42bb646b3726e',
+    'scripts/plan_scanner.py': '6724bec6ab809ef09d5c5e333efcab04782ebb5abefa22651b2d680c0bb69e7c',
+    'scripts/reconciler.py': '5e7bac15252e9f477488f026686bfa7b65cd75cbc2cdb58cd5986ecd21caafa8',
+    'scripts/sync_plans_linear.py': 'aa740f6dbd3f1203af52fe3ed50520dc3e5a83bfcee31b10f89eedaf35d2371e',
+}
 
 
 class InstallError(RuntimeError):
@@ -38,6 +52,12 @@ def _expected_mode_for(rel_posix: str, data: bytes) -> int:
     if rel_posix in _EXECUTABLE_REL_PATHS and data.startswith(b'#!'):
         return 0o755
     return 0o644
+
+
+def _self_template_digest(data: bytes) -> str | None:
+    if not _SELF_LINE_RE.search(data):
+        return None
+    return hashlib.sha256(_SELF_LINE_RE.sub(b"_SELF_TEMPLATE_SHA256 = ''", data, count=1)).hexdigest()
 
 
 def collect_source_files(source_dir: Path) -> dict[str, tuple[bytes, str, int]]:
@@ -96,7 +116,8 @@ def _verify_no_symlinks_in_tree(root: Path) -> None:
 
 def apply_install(project_root: Path, source_dir: Path) -> dict[str, object]:
     """Atomically stage and install runtime files into <project>/.agents/skills/plans-linear-sync."""
-    expected = collect_source_files(source_dir)
+    src = _safe_path(source_dir)
+    expected = collect_source_files(src)
     proj = _safe_path(project_root)
     if not proj.exists() or not proj.is_dir():
         raise InstallError(f'Target project directory does not exist: {proj}')
@@ -104,6 +125,8 @@ def apply_install(project_root: Path, source_dir: Path) -> dict[str, object]:
     agents_dir = _safe_path(proj / '.agents')
     skills_dir = _safe_path(agents_dir / 'skills')
     dest_dir = _safe_path(skills_dir / SKILL_NAME)
+    if src == dest_dir:
+        raise InstallError('Source and destination directories must differ for --apply')
     _verify_no_symlinks_in_tree(dest_dir)
 
     agents_dir.mkdir(parents=True, exist_ok=True)
@@ -138,7 +161,7 @@ def apply_install(project_root: Path, source_dir: Path) -> dict[str, object]:
 
 def check_install(project_root: Path, source_dir: Path) -> tuple[bool, dict[str, object]]:
     """Verify exact SHA-256, mode, and zero extra files in <project>/.agents/skills/plans-linear-sync."""
-    expected = collect_source_files(source_dir)
+    src = _safe_path(source_dir)
     proj = _safe_path(project_root)
     if not proj.exists() or not proj.is_dir():
         raise InstallError(f'Target project directory does not exist: {proj}')
@@ -146,6 +169,11 @@ def check_install(project_root: Path, source_dir: Path) -> tuple[bool, dict[str,
     agents_dir = _safe_path(proj / '.agents')
     skills_dir = _safe_path(agents_dir / 'skills')
     dest_dir = _safe_path(skills_dir / SKILL_NAME)
+
+    if src != dest_dir:
+        expected = collect_source_files(src)
+    else:
+        expected = {}
 
     if not dest_dir.exists() or not dest_dir.is_dir():
         return False, {
@@ -156,6 +184,7 @@ def check_install(project_root: Path, source_dir: Path) -> tuple[bool, dict[str,
         }
 
     actual: dict[str, tuple[str, int]] = {}
+    actual_bytes: dict[str, bytes] = {}
     actual_dirs: set[str] = set()
     for folder, dirnames, filenames in os.walk(dest_dir, followlinks=False):
         folder_path = Path(folder)
@@ -180,10 +209,23 @@ def check_install(project_root: Path, source_dir: Path) -> tuple[bool, dict[str,
             if fname in _IGNORED_NAMES:
                 continue
             rel_posix = child_file.relative_to(dest_dir).as_posix()
-            digest = hashlib.sha256(child_file.read_bytes()).hexdigest()
+            raw_bytes = child_file.read_bytes()
+            digest = hashlib.sha256(raw_bytes).hexdigest()
             actual[rel_posix] = (digest, st.st_mode & 0o777)
+            actual_bytes[rel_posix] = raw_bytes
 
-    expected_meta = {rel: (digest, mode) for rel, (_data, digest, mode) in expected.items()}
+    if src != dest_dir:
+        expected_meta = {rel: (digest, mode) for rel, (_data, digest, mode) in expected.items()}
+    else:
+        expected_meta = {
+            rel: (sha, 0o755 if rel in _EXECUTABLE_REL_PATHS else 0o644)
+            for rel, sha in _EMBEDDED_DIGESTS.items()
+        }
+        self_data = actual_bytes.get(_SELF_REL_PATH)
+        if self_data is not None and self_data.startswith(b'#!') and _self_template_digest(self_data) == _SELF_TEMPLATE_SHA256:
+            expected_meta[_SELF_REL_PATH] = (actual[_SELF_REL_PATH][0], 0o755)
+        else:
+            expected_meta[_SELF_REL_PATH] = ('0' * 64, 0o755)
     expected_dirs = {
         parent.as_posix()
         for rel in expected_meta
@@ -220,11 +262,14 @@ def _build_parser() -> argparse.ArgumentParser:
     mode_group.add_argument('--apply', action='store_true', help='Stage and atomically install skill files')
     mode_group.add_argument('--check', action='store_true', help='Verify installed skill files match source')
     parser.add_argument(
+        '--source',
         '--source-dir',
+        dest='source_dir',
         type=Path,
         default=Path(__file__).resolve().parent.parent,
         help='Source skill directory (defaults to skills/plans-linear-sync)',
     )
+    parser.add_argument('--json', action='store_true', help='Emit structured JSON output')
     return parser
 
 
