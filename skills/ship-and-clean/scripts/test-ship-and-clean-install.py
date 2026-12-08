@@ -127,6 +127,8 @@ class ShipAndCleanSkillAndInstallTests(unittest.TestCase):
             'close-merged-plan.mjs',
             'HARD GATE',
             'Selected Answers',
+            'git worktree list',
+            'origin/<headRefName>',
         ):
             self.assertIn(token, skill_md, f'ship-and-clean missing token: {token}')
 

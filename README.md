@@ -68,6 +68,16 @@ Inailso's indexed `tools/project-agent-skills` gitlink must separately match the
 receipt revision where project policy requires it; this installer does not change
 that pin or policy.
 
+For user-global fallback discovery across repositories without `.agents/skills`,
+run `python3 -B scripts/global-skills.py install --from /path/to/clean-source [--home "$HOME"]`
+(`update [--from /path/to/clean-source]` to advance to a new clean commit; `check`
+for offline SHA-256 verification). It atomically populates `<home>/.codex/skills/<name>`
+across all eight portable skills (`min-delivery`, `next-step`, `ship-to-main`,
+`clean-worktree`, `plans-linear-sync`, `clean-prs`, `one-gate`, `ship-and-clean`)
+with a `0600` receipt (`.codex/skills/.project-agent-skills-global.json`) and
+`<home>/.gemini/config/skills/<name>` directory symlinks while preserving unmanaged
+user skills and allowing repository-local `.agents/skills` copies to take precedence.
+
 [Superpowers](https://github.com/obra/superpowers) remains an external dependency.
 Project-specific custody, PR validation, closure and cleanup utilities are not
 distributed here. Shipping and cleanup discover the active project contract;

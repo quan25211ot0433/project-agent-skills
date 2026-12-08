@@ -384,6 +384,22 @@ class PolicyTests(unittest.TestCase):
         for portable in ('one-gate', 'ship-and-clean'):
             self.assertIn('Selected Answers', (ROOT / portable / 'SKILL.md').read_text())
 
+    def test_portable_multi_repo_activation_headers(self):
+        for name in ('ship-to-main', 'clean-worktree'):
+            text = (ROOT / name / 'SKILL.md').read_text()
+            self.assertNotIn('adapted for Inailso only', text, f'{name}/SKILL.md still blocks non-Inailso repos')
+            self.assertNotIn('in the Inailso monorepo', text, f'{name}/SKILL.md description still scoped to Inailso only')
+            for required in (
+                'across Git repositories',
+                'project-contract.md',
+                'git rev-parse --show-toplevel',
+                'docs/min-delivery.md',
+                '.github/workflows',
+                'worktree-preflight.py',
+                'https://github.com/quan25211ot0433/monorepoInailsokit/blob/main/docs/min-delivery.md',
+            ):
+                self.assertIn(required, text, f'{name}/SKILL.md missing portable contract token: {required}')
+
 
 if __name__ == '__main__':
     unittest.main()

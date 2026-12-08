@@ -23,6 +23,7 @@ Inspect user arguments and the current Git checkout (`git rev-parse --show-tople
 
 1. **Upgrade / Verify Linked Worktree Custody:**
    - Never mutate tracked files in the primary checkout (`PRIMARY_CHECKOUT_READ_ONLY`).
+   - When targeting `#<N>` or a remote branch with no local linked worktree checked out on `headRefName`, resolve via `git worktree list` (`gh pr view <N> --json headRefName`) or create an isolated linked worktree off `origin/<headRefName>` (`git fetch origin <headRefName> && git worktree add -b <headRefName> <wt> origin/<headRefName>`) before claiming custody.
    - When `scripts/delivery/worktree-custody.mjs` is present, claim or refresh Custody v2 on the target linked worktree with `--preset ship-and-clean` (explicit `/ship-and-clean` or `$ship-and-clean` invocation authorizes shipping + CWD-safe retirement for the named target, preventing `PRESET_FORBIDS_PUBLISH` / `PRESET_FORBIDS_MERGE` on checkouts initially claimed as `local-only` or `pr-only`; fail closed on `WORKTREE_OWNED_BY_ACTIVE_SESSION` / `ACTIVE_FOREIGN_CUSTODY`):
      ```bash
      node scripts/delivery/worktree-custody.mjs claim --worktree <wt> --runtime <codex|antigravity|orca> --session <session-id> --track <1|2|3> --preset ship-and-clean [--plan <plan.md>]

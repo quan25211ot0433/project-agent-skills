@@ -9,10 +9,10 @@ SKILL_NAME = 'ship-and-clean'
 _IGNORED_NAMES = frozenset({'__pycache__', '.DS_Store'})
 _EXECUTABLE_REL_PATHS = frozenset({'scripts/install_skill.py'})
 _SELF_REL_PATH = 'scripts/install_skill.py'
-_SELF_TEMPLATE_SHA256 = 'aeb2fa9587a80cae42013e0bad9ee8924e9b3921c8fb037932ba0aae7d09e37f'
+_SELF_TEMPLATE_SHA256 = '38a63e47f07367b46011f01f60f147b4ac20f962e9a31bb1f0aebab88bc2e4e6'
 _SELF_LINE_RE = re.compile(rb"^_SELF_TEMPLATE_SHA256 = '[0-9a-f]{64}'$", re.MULTILINE)
 _EMBEDDED_DIGESTS: dict[str, str] = {
-    'SKILL.md': '05ee1b5381590d869cd51bc436fc6302ad4fe7a2caf5fa99ec4b918f76ce5fab',
+    'SKILL.md': '93a4c38aa38729be3007fbfd1e8719f0b055d78787a00f67250f70d3ac7b50ad',
     'agents/openai.yaml': 'cf7e83075177ab4509a77c5713742941c1dfe1e01af50b3b31571f7ffece4fd7',
 }
 

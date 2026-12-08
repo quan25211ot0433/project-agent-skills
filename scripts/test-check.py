@@ -88,6 +88,7 @@ class CheckTests(unittest.TestCase):
             'skills/clean-prs/scripts/test-clean-prs-install.py',
             'skills/one-gate/scripts/test-one-gate-install.py',
             'skills/ship-and-clean/scripts/test-ship-and-clean-install.py',
+            'scripts/test-global-skills.py',
         ))
 
 

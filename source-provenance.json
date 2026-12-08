@@ -35,7 +35,7 @@
       "path": "README.md",
       "origin": "project-agent-skills@4c7f8290c2629da6841f3e4ef71eb1862033e4a6/README.md",
       "original_sha256": "840775b6304fe43b5d202093dd2a8eb42bb19f14a9312b4bdea13adfd20256fa",
-      "public_sha256": "a27867238b7a72aa0edec492767256572eb893fbf90c61b569c05e842d20aabe",
+      "public_sha256": "b664132a5c336d422763bfd1600a39084a6087ee437c754297dbab8df45f3164",
       "transformations": [
         {
           "type": "maintained-distribution-file",
@@ -60,6 +60,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "afaa73a665cfab9ae54b31541f6a8615564adfa5057e7ebf0b25c79c21284744",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "a27867238b7a72aa0edec492767256572eb893fbf90c61b569c05e842d20aabe",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -133,7 +138,7 @@
       "path": "scripts/check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
-      "public_sha256": "af257b39eb24c071a407ecf3ef0738a51d4a72bf476c1871a065fcec62cc27a7",
+      "public_sha256": "f14c63faa752a7f1173f84096bc0b7c75c0f01c5da61e5780127ac3ff6575914",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -158,6 +163,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "11df84b1325c30ab16789ccabf695e107f0ec3ece1140ea1b2843f7726e6f251",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "af257b39eb24c071a407ecf3ef0738a51d4a72bf476c1871a065fcec62cc27a7",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -170,6 +180,18 @@
         {
           "type": "new-maintained-source",
           "description": "Portable shipping contract, evaluation inputs, real distribution verification or repository CI authored in this distribution."
+        }
+      ]
+    },
+    {
+      "path": "scripts/global-skills.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "b8cce54ad1cbfd74a717de505206a8cefeb1db3b1bb5ae464268b2d37ab56ee8",
+      "public_sha256": "b8cce54ad1cbfd74a717de505206a8cefeb1db3b1bb5ae464268b2d37ab56ee8",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -252,7 +274,7 @@
       "path": "scripts/test-check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
-      "public_sha256": "6bc92508e6d04019d3362c5804773cbbf5c172b7bfdd2d9b1355674579e1b16d",
+      "public_sha256": "1233ee6b34d074c0dc77ac35a4a7f23111c92e0f52a66d458c35532fc4e0898b",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -277,6 +299,23 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "96fa8d19ca8f38e6d24f7bab5153975a7a6bb3e333d53c70dfdc309fd764a29c",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "6bc92508e6d04019d3362c5804773cbbf5c172b7bfdd2d9b1355674579e1b16d",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
+        }
+      ]
+    },
+    {
+      "path": "scripts/test-global-skills.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "054cf7e055834bc4b7923cd1e48c6155da72e3c7395a5efba4a3420af94ff403",
+      "public_sha256": "054cf7e055834bc4b7923cd1e48c6155da72e3c7395a5efba4a3420af94ff403",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -513,7 +552,7 @@
       "path": "skills/clean-worktree/SKILL.md",
       "origin": "inailso/.agents/skills/clean-worktree/SKILL.md",
       "original_sha256": "80de58cdbacccc55161bc984b52e453223879650455ac3736900e5804609e24a",
-      "public_sha256": "10a3efc121c150e3b8c878d7701a8752286f42bff23faf6c1686ffc3edd10ea8",
+      "public_sha256": "6cea7b6e92465bf05e57d734f60cf1a3bca30490bac2d9fd6433f0ad12c5e767",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -562,6 +601,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "5291deb99bfaa358af12b18e498b8758a5310cdfcfb40ac5fca85b946739a6f9",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "10a3efc121c150e3b8c878d7701a8752286f42bff23faf6c1686ffc3edd10ea8",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -846,7 +890,7 @@
       "path": "skills/min-delivery/release-manifest.json",
       "origin": "personal-codex-skills/min-delivery/release-manifest.json",
       "original_sha256": "0da09f70d12da33d758cac87dc2c5d7423c123e29bb48b34e7d55ed8e154b8ce",
-      "public_sha256": "5b1ca962c54d7372c4fe0c19dd4dcc3d3fdcb60f7cc278f102bbff7d0b973e14",
+      "public_sha256": "e731cf1c23a4ed0f2719c38f0c9032832b1d0105e3ca61560193002c7ee7eec8",
       "transformations": [
         {
           "type": "project-local-safety-maintenance",
@@ -897,6 +941,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "d102528fa4e708e664a763bd2c5020c46b9831a66bbb0699991b70dd85b33b5b",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "5b1ca962c54d7372c4fe0c19dd4dcc3d3fdcb60f7cc278f102bbff7d0b973e14",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -963,7 +1012,7 @@
       "path": "skills/min-delivery/scripts/test-bundle-policies.py",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "d9b611dadd5ca6e3c62aea3dc094b6ac6c8f92920d3d842a9da7a9f2e4323748",
-      "public_sha256": "c22554a078950fbcdb88efe22184820edf65109191f3a036865dadcb7b532e97",
+      "public_sha256": "611fdad6a6933222d242efffdea395bc98c2bb2acd77ce1be98c3cd9d412fd18",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -1008,6 +1057,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "fdead6b397f138940dd8a2f0a1899b453f7966a42a086f661910cb61cdee11b1",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "c22554a078950fbcdb88efe22184820edf65109191f3a036865dadcb7b532e97",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -1420,11 +1474,16 @@
       "path": "skills/ship-and-clean/SKILL.md",
       "origin": "inailso/.agents/skills/ship-and-clean/SKILL.md",
       "original_sha256": "e681b8e2e5e16f15bf20879a90daf177b6b730ecde1166929bafbe6f3ea0c923",
-      "public_sha256": "05ee1b5381590d869cd51bc436fc6302ad4fe7a2caf5fa99ec4b918f76ce5fab",
+      "public_sha256": "93a4c38aa38729be3007fbfd1e8719f0b055d78787a00f67250f70d3ac7b50ad",
       "transformations": [
         {
           "type": "portable-project-adaptation",
           "description": "Adapt Inailso skill bundle into portable standalone distribution with Auto-Recommended Selected Answers reporting and non-autopilot fallback."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "05ee1b5381590d869cd51bc436fc6302ad4fe7a2caf5fa99ec4b918f76ce5fab",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -1444,11 +1503,16 @@
       "path": "skills/ship-and-clean/scripts/install_skill.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "27a497877c799fdc9cd40c8176983a112e89fb21e087312d8745f5cbd4d6efb0",
-      "public_sha256": "27a497877c799fdc9cd40c8176983a112e89fb21e087312d8745f5cbd4d6efb0",
+      "public_sha256": "8a01e4c0c8301260b08d789f010cdc83da44329b0b16fd4101164d921160ae63",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "27a497877c799fdc9cd40c8176983a112e89fb21e087312d8745f5cbd4d6efb0",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -1456,11 +1520,16 @@
       "path": "skills/ship-and-clean/scripts/test-ship-and-clean-install.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "09c33625cfa72eb80b627bc8463eb2ec7c58dcd8a5c28dbd734d60784451c286",
-      "public_sha256": "09c33625cfa72eb80b627bc8463eb2ec7c58dcd8a5c28dbd734d60784451c286",
+      "public_sha256": "ee2f1bc194aeffe9dd3f1d7949fabfc62384607c9602539744acbb9490708c36",
       "transformations": [
         {
           "type": "new-maintained-source",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "09c33625cfa72eb80b627bc8463eb2ec7c58dcd8a5c28dbd734d60784451c286",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -1468,7 +1537,7 @@
       "path": "skills/ship-to-main/SKILL.md",
       "origin": "inailso/.agents/skills/ship-to-main/SKILL.md",
       "original_sha256": "f6e834575b5cbe3ea942d462365ff986ff4b06ce88f6a36eadf22315579177ea",
-      "public_sha256": "32903930868a691853cd333b18f5e087f0f25e07d0a71e6c8680d9b4e76c5fb7",
+      "public_sha256": "a7ca3435b30567c6f9d2935c57de7bf2ef8f3242626c0585d71e3c97be648720",
       "transformations": [
         {
           "type": "personal-home-redaction",
@@ -1566,6 +1635,11 @@
           "type": "portable-project-maintenance",
           "previous_public_sha256": "65d8c34a870a6fc2f587659ecf4b0435a7e69fe6552192916e8b831da0f49598",
           "description": "Add Auto-Recommended Selected Answers contract, <30KB min-delivery compaction, unified retry budget, portable one-gate/ship-and-clean skills, Codex openai.yaml manifests, and 21-suite check coverage."
+        },
+        {
+          "type": "portable-project-maintenance",
+          "previous_public_sha256": "32903930868a691853cd333b18f5e087f0f25e07d0a71e6c8680d9b4e76c5fb7",
+          "description": "Enable portable multi-repo activation in ship-to-main/clean-worktree/ship-and-clean, add atomic global-skills.py installer for ~/.codex/skills and ~/.gemini/config/skills, and expand check.py to 22 required suites."
         }
       ]
     },
@@ -1678,6 +1752,14 @@
         "changes": [
           "Add portable clean-prs skill bundle for deterministic PR plan synchronization and min-delivery PR audit/remediation",
           "Register four clean-prs unittest suites in scripts/check.py and refresh distribution provenance"
+        ]
+      },
+      {
+        "date": "2026-12-08",
+        "base_commit": "b36ca63cf1654568c1a906cd32617b8038ef2983",
+        "changes": [
+          "Remove Inailso-only activation blockers from ship-to-main and clean-worktree in favor of portable project-contract.md discovery, and document #<PR> linked-worktree bootstrap in ship-and-clean",
+          "Add scripts/global-skills.py and scripts/test-global-skills.py for atomic SHA-256 user-global installation, update, and offline verification across ~/.codex/skills and ~/.gemini/config/skills (22 required suites)"
         ]
       }
     ]
