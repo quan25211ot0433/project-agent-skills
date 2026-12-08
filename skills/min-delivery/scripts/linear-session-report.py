@@ -27,7 +27,6 @@ def _load_state(state_dir, state_key):
     path = _state_path(state_dir, state_key)
     return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {'state_key': state_key, 'session': {}, 'bindings': {}, 'sync_status': 'pending'}
 
-
 def _save_state(state_dir, state_key, data):
     folder = Path(state_dir).expanduser().resolve()
     folder.mkdir(parents=True, exist_ok=True)
@@ -44,31 +43,26 @@ def _save_state(state_dir, state_key, data):
             os.unlink(tmp_name)
     return target
 
-
 def _resolve_target(worktree, team_override=None, project_override=None):
     guide = Path(worktree).expanduser().resolve() / 'docs/min-delivery.md' if worktree else None
     parsed = fmt.parse_guide_target(guide.read_text(encoding='utf-8')) if (guide and guide.is_file()) else {'team': None, 'project': None}
     return {'team': team_override or parsed['team'], 'project': project_override or parsed['project']}
-
 
 def _default_steps(authority):
     base = [{'key': 'step:01-implement', 'index': 1, 'title': 'Implementation & TDD', 'state': 'In Progress'},
             {'key': 'step:02-verify-review', 'index': 2, 'title': 'Verification & Independent Review', 'state': 'Todo'}]
     return base if (authority or '').lower() in ('local-edit', 'implement-only', 'local-only', '--local-only') else [*base, {'key': 'step:03-publish', 'index': 3, 'title': 'Publication & CI', 'state': 'Todo'}]
 
-
 def _upsert_by_key(items, new_item):
     keys = {x.get('key') for x in items}
     return [{**x, **new_item} if x.get('key') == new_item.get('key') else x for x in items] if new_item.get('key') in keys else [*items, new_item]
-
 
 def _apply_action(action, session, payload):
     updated = {**session, **{k: payload[k] for k in SESSION_FIELDS if payload.get(k) is not None}}
     if 'steps' not in updated and 'steps' not in payload:
         updated['steps'] = _default_steps(updated.get('authority'))
-    updated.setdefault('steps', [])
-    updated.setdefault('blockers', [])
-    updated.setdefault('next_steps', [])
+    for field in ('steps', 'blockers', 'next_steps', 'selected_answers'):
+        updated.setdefault(field, [])
     for idx, item in enumerate(payload.get('steps') or [], start=1):
         item.setdefault('index', idx)
         updated['steps'] = _upsert_by_key(updated['steps'], item)
@@ -85,6 +79,12 @@ def _apply_action(action, session, payload):
         updated['blockers'] = _upsert_by_key(updated['blockers'], blk)
     if isinstance(payload.get('next_steps'), list):
         updated['next_steps'] = payload['next_steps']
+    for raw_ans in payload.get('selected_answers') or []:
+        if isinstance(raw_ans, dict):
+            ans = dict(raw_ans)
+            if not ans.get('key'):
+                ans['key'] = f"ans:{ans.get('stage') or 'run'}:{ans.get('question') or 'choice'}"
+            updated['selected_answers'] = _upsert_by_key(updated['selected_answers'], ans)
     return updated
 
 

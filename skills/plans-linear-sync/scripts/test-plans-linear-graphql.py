@@ -1119,6 +1119,38 @@ class LinearGraphQLAndCliTests(unittest.TestCase):
                     text=True,
                 )
                 self.assertNotEqual(sym_proc.returncode, 0)
+
+            # Real plans-linear-sync bundle install (9 runtime files incl. agents/openai.yaml) + self-check
+            real_proj = base / 'real-project'
+            real_proj.mkdir()
+            real_apply = subprocess.run(
+                [sys.executable, '-B', str(installer_script), '--project', str(real_proj), '--apply'],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(real_apply.returncode, 0, real_apply.stdout + real_apply.stderr)
+            self.assertEqual(json.loads(real_apply.stdout), {'ok': True, 'mode': 'apply', 'installed_files': 9})
+            real_dest = real_proj / '.agents' / 'skills' / 'plans-linear-sync'
+            self.assertTrue((real_dest / 'agents' / 'openai.yaml').is_file())
+            installed_self = real_dest / 'scripts' / 'install_skill.py'
+            real_self_check = subprocess.run(
+                [sys.executable, '-B', str(installed_self), '--project', str(real_proj), '--check'],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(real_self_check.returncode, 0, real_self_check.stdout + real_self_check.stderr)
+            self.assertEqual(json.loads(real_self_check.stdout)['verified_files'], 9)
+
+            # Drift in installed SKILL.md is caught by installed self-check via _EMBEDDED_DIGESTS
+            orig_pls_md = (real_dest / 'SKILL.md').read_text(encoding='utf-8')
+            (real_dest / 'SKILL.md').write_text(orig_pls_md + '\n<!-- drift -->\n', encoding='utf-8')
+            drifted_self = subprocess.run(
+                [sys.executable, '-B', str(installed_self), '--project', str(real_proj), '--check'],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(drifted_self.returncode, 1)
+            self.assertIn('SKILL.md', json.loads(drifted_self.stdout)['mismatched'])
             self.assertIsNotNone(install_skill)
 
     def test_cli_fetch_prs_default_and_no_fetch_prs_flag(self):

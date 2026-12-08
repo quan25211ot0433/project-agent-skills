@@ -90,7 +90,7 @@ Poll `clean_prs.py next --root "$WORKTREE_ROOT" --plan-dir "<plan-dir>" --phase 
 1. Re-run `node scripts/validate-plans.mjs "<plan-dir>"` and `pnpm docs:verify` (when present).
 2. Commit, publish, or preserve the updated `plans/active/<plan-id>/` bundle within the active session's publication boundary.
 3. When `.agents/skills/min-delivery/scripts/linear-session-report.py` is present and external reporting is permitted (skip on `--dry-run` and `--local-only`), finalize the controller-owned Linear `[Report]` issue with `--allow-degraded`.
-4. Run `clean_prs.py summary --root "$WORKTREE_ROOT" --plan-dir "<plan-dir>"` and output the final per-PR Markdown Receipt Table.
+4. Run `clean_prs.py summary --root "$WORKTREE_ROOT" --plan-dir "<plan-dir>"`, output the final per-PR Markdown Receipt Table, and append a concise **Selected answers** summary (`auto-recommended`, `user-selected`, `project-default`, or `None` when 0 decision prompts or auto-selected defaults occurred).
 
 ## Unified Retry Budget (`docs/min-delivery.md`)
 

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Plans to Linear Sync"
+  short_description: "Synchronize repository plans/ state one-way with Linear project issues via GraphQL or MCP"
+  default_prompt: "Use $plans-linear-sync to preview or reconcile repository plans/ state with Linear."
+
+policy:
+  allow_implicit_invocation: true

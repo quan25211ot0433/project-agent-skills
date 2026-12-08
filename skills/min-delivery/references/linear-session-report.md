@@ -42,6 +42,7 @@ Invoke `linear-session-report.py` only at bounded lifecycle transitions (never p
    - Upserts `[Report][Blocker] <Summary>` (`priority: 2` on HARD STOP); mark `state: "Done"` when repaired or unblocked on `resume`.
 4. **`prepare finalize` (Route End, Pause, or Blocker Stop):**
    - Syncs `min-delivery`'s **Required final report** into the Parent description, upserts `[Report][Next Step]` sub-issues (with `owner` and `prerequisite`) or records `No required follow-up`, and sets Parent state (`Done` when completed with zero open blockers/required follow-ups, `In Review` under `--no-merge` with open green PR, otherwise `In Progress`).
+   - Accumulates optional `selected_answers` entries (`[{key?, stage?, question, answer, source?, rationale?}]`, upserted by `key` or `ans:<stage>:<question>` across `prepare init`, `prepare step`, `prepare blocker`, and `prepare finalize`) and renders a secret/path-redacted `## Selected Answers` section (`- **[{source}] {stage} — {question}:** \`{answer}\` ({rationale})`, or `- None recorded.` when empty) in the Parent description.
 
 ## Transport execution
 

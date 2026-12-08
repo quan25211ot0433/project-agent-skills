@@ -7,11 +7,30 @@ and inspect the [source provenance](source-provenance.json) before installing.
 | Skill | Scope and prerequisites |
 | --- | --- |
 | [next-step](skills/next-step/SKILL.md) | Session follow-up within the project's instructions and authorization. Includes its `agents/openai.yaml` metadata. |
-| [min-delivery](skills/min-delivery/SKILL.md) | Delivery coordination; requires the external owning skills, runtime adapter, model and delegation capabilities described in its bundle. |
+| [min-delivery](skills/min-delivery/SKILL.md) | Delivery coordination with [Auto-Recommended & Selected Answers](skills/min-delivery/references/auto-recommended.md); requires the external owning skills, runtime adapter, model and delegation capabilities described in its bundle. |
 | [ship-to-main](skills/ship-to-main/SKILL.md) | Project-aware shipping with revision-bound CI and integration proof; discovers required project gates and preserves owned verification worktrees. |
 | [clean-worktree](skills/clean-worktree/SKILL.md) | Project-aware retirement with ignored-state preservation, custody and integration proof; preserves resources when ownership or proof is unresolved. |
 
-Standalone portable skills ([`plans-linear-sync`](skills/plans-linear-sync/SKILL.md) and [`clean-prs`](skills/clean-prs/SKILL.md)) install independently into `<project>/.agents/skills/<name>` via `python3 -B skills/<name>/scripts/install_skill.py --project <repo-root> --apply` (`--check` to verify) without changing the four-bundle `.agents/project-skills.json` v1 receipt.
+Standalone portable skills install independently into `<project>/.agents/skills/<name>` via `python3 -B skills/<name>/scripts/install_skill.py --project <repo-root> --apply` (`--check` to verify) without changing the four-bundle `.agents/project-skills.json` v1 receipt:
+
+| Standalone skill | Scope and installer |
+| --- | --- |
+| [plans-linear-sync](skills/plans-linear-sync/SKILL.md) | One-way `plans/` -> Linear project issue synchronization (`GraphQL` or OAuth `linear` MCP) via `skills/plans-linear-sync/scripts/install_skill.py`. |
+| [clean-prs](skills/clean-prs/SKILL.md) | Atomic PR backlog `sync-plan`, parallel read-only `min-delivery` audits, and sequential repair/landing via `skills/clean-prs/scripts/install_skill.py`. |
+| [one-gate](skills/one-gate/SKILL.md) | Single upfront `Design + Plan + Selected Answers Preview + Preset` checkpoint (`ship-and-clean`, `pr-only`, `local-only`) with `pnpm delivery:autopilot` or portable `min-delivery` fallback via `skills/one-gate/scripts/install_skill.py`. |
+| [ship-and-clean](skills/ship-and-clean/SKILL.md) | Unified existing-target ship + CWD-safe retirement (`Mode A`) or new-task `one-gate --preset ship-and-clean` (`Mode B`) via `skills/ship-and-clean/scripts/install_skill.py`. |
+
+### Optional repository `AGENTS.md` Auto-Recommended & `Selected Answers` snippet
+
+To enforce the 3-tier [Auto-Recommended contract](skills/min-delivery/references/auto-recommended.md) across external `superpowers:*` skills in a target repository without editing `~/.gemini` or `~/.codex`:
+
+```markdown
+- **Auto-Recommended Option, 1-Gate & End-of-Run `Selected Answers` Policy** (`.agents/skills/min-delivery/references/auto-recommended.md`; pass `--interactive` or `/grill-me` to opt out):
+  - **Tier 1 (`0` pauses):** Auto-select `(Recommended)` silently for codebase-discoverable technical choices, standing project defaults (`--no-follow-up`), `superpowers:brainstorming` approach/section checks, `superpowers:writing-plans` execution handoff (`Subagent-Driven` when tasks are disjoint, `Inline` otherwise), and `superpowers:finishing-a-development-branch` when `--local-only`, `--no-merge`, or an Authority Preset is active.
+  - **Tier 2 (`1` upfront pause vs `0` pauses):** Pause once on unapproved new features/behavior changes with `Design + Plan + Selected Answers Preview + Authority Preset` (`ship-and-clean` *(Recommended)* | `pr-only` | `local-only`); `0` upfront pauses on accepted plans, proven-cause bugfixes, or docs-only edits within existing authority.
+  - **Tier 3 (never auto-selected):** Always pause on authority upgrades (`local-edit < commit < push+PR < merge < deploy`), destructive actions (`--quarantine`, `gh pr close`, `manage.sh up/down`), or genuine product/contract ambiguity.
+  - **Mandatory `Selected Answers` report:** End every workflow/skill run (and `delivery-ledger.md` / Linear `[Report]` issue) with `### Selected Answers` (`# | Stage | Question / Decision | Selected Answer | Source | Rationale / Override Note` tagged `auto-recommended`, `user-selected`, or `project-default`, or `- **Selected answers:** None` on zero-decision runs).
+```
 
 The root executable accepts a clean local Git source or a public GitHub snapshot:
 

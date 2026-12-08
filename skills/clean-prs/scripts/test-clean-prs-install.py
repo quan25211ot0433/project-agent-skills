@@ -320,10 +320,11 @@ class CleanPrsCliAndInstallTests(unittest.TestCase):
         applied = _run_py(INSTALLER_PATH, '--project', str(self.project), '--apply', '--json', check=True)
         applied_json = json.loads(applied.stdout)
         self.assertEqual(applied_json['status'], 'installed')
-        self.assertEqual(applied_json['installed_files'], 7)
+        self.assertEqual(applied_json['installed_files'], 8)
 
         dest = self.project / '.agents/skills/clean-prs'
         self.assertTrue((dest / 'SKILL.md').is_file())
+        self.assertTrue((dest / 'agents/openai.yaml').is_file())
         self.assertTrue((dest / 'references/plan-and-register-schema.md').is_file())
         self.assertFalse(list((dest / 'scripts').glob('test-*.py')))
         self.assertEqual([p.name for p in (self.project / '.agents').iterdir()], ['skills'])
@@ -333,6 +334,7 @@ class CleanPrsCliAndInstallTests(unittest.TestCase):
             self.assertTrue(os.access(dest / exec_rel, os.X_OK))
         for non_exec_rel in (
             'SKILL.md',
+            'agents/openai.yaml',
             'references/plan-and-register-schema.md',
             'scripts/baseline_scanner.py',
             'scripts/gh_inventory.py',
@@ -421,7 +423,7 @@ class CleanPrsCliAndInstallTests(unittest.TestCase):
         for token in (
             'sync-plan', 'min-delivery', '--audit-only', '--plan-only',
             '--no-merge', '--local-only', 'unverified_zero_runs',
-            'references/plan-and-register-schema.md',
+            'references/plan-and-register-schema.md', 'Selected answers',
         ):
             self.assertIn(token, skill_md)
         self.assertTrue((SKILL_ROOT / 'references/plan-and-register-schema.md').is_file())

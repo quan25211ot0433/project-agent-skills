@@ -116,6 +116,14 @@ def render_parent(session):
         f'{redact_secrets(b.get("error") or "No error detail")} → Next: {redact_secrets(b.get("action") or "Inspect")}'
         for b in blockers
     ] or ['- None.']
+    ans_lines = [
+        f'- **[{redact_secrets(a.get("source") or "auto-recommended")}] '
+        f'{redact_secrets((str(a.get("stage")) + " — ") if a.get("stage") else "")}'
+        f'{redact_secrets(a.get("question") or "Decision")}:** '
+        f'`{redact_secrets(a.get("answer") or "Recommended")}`'
+        + (f' ({redact_secrets(a["rationale"])})' if a.get('rationale') else '')
+        for a in (session.get('selected_answers') or [])
+    ] or ['- None recorded.']
     nxt_lines = [
         f'- [{"x" if n.get("state") == "Done" else " "}] '
         f'**{"Required" if n.get("required", True) else "Optional"}:** {redact_secrets(n.get("title") or "Follow-up")} '
@@ -129,6 +137,7 @@ def render_parent(session):
         '## What Has Been Done', *done_lines, '',
         '## Remaining Work & Progress', *rem_lines, '',
         '## Issues / Problems / Blockers', *blk_lines, '',
+        '## Selected Answers', *ans_lines, '',
         '## Next Steps', *nxt_lines,
     ])
     return {'key': 'parent', 'title': title, 'state': state, 'description': embed_marker(body, 'parent')}

@@ -111,6 +111,61 @@ class FormatAndRedactionTests(unittest.TestCase):
         self.assertIn('[Report][Next Step]', nxt_doc['title'])
         self.assertEqual(fmt.extract_marker(nxt_doc['description']), 'next:push-pr')
 
+    def test_selected_answers_accumulation_rendering_and_redaction(self):
+        empty_parent = fmt.render_parent({'goal': 'Empty answers test'})
+        self.assertIn('## Selected Answers\n- None recorded.', empty_parent['description'])
+
+        fake_user_prefix = '/' + 'Users/alice'
+        fake_user_repo = fake_user_prefix + '/repo'
+        fake_ghp = 'ghp_' + '1234567890abcdefghijklmnop'
+        with tempfile.TemporaryDirectory() as tmp:
+            state_dir = Path(tmp) / 'state'
+            wt = Path(tmp) / 'wt'
+            (wt / 'docs').mkdir(parents=True)
+            (wt / 'docs/min-delivery.md').write_text('Linear Report Target: team=INA, project=inailso\n')
+            init_in = {
+                'goal': 'Auto-recommended report test',
+                'selected_answers': [{
+                    'key': 'ans:handoff',
+                    'stage': 'Plan Handoff',
+                    'question': 'Execution mode',
+                    'answer': '(Recommended) Subagent-Driven',
+                    'source': 'auto-recommended',
+                    'rationale': f'Disjoint tasks in {fake_user_repo}',
+                }],
+            }
+            p1 = subprocess.run(
+                [sys.executable, '-B', str(CLI_SCRIPT), 'prepare', 'init',
+                 '--state-key', 'ans:1', '--state-dir', str(state_dir), '--worktree', str(wt), '--input', '-'],
+                input=json.dumps(init_in), text=True, capture_output=True, check=True,
+            )
+            desc1 = json.loads(p1.stdout)['operations'][0]['args']['description']
+            self.assertIn('## Selected Answers', desc1)
+            self.assertIn('[auto-recommended] Plan Handoff — Execution mode:', desc1)
+            self.assertIn('`(Recommended) Subagent-Driven`', desc1)
+            self.assertNotIn(fake_user_prefix, desc1)
+
+            fin_in = {
+                'outcome': 'completed',
+                'selected_answers': [{
+                    'key': 'ans:preset',
+                    'stage': '1-Gate',
+                    'question': 'Authority Preset',
+                    'answer': 'local-only',
+                    'source': 'user-selected',
+                    'rationale': f'Token {fake_ghp} scrubbed',
+                }],
+            }
+            p2 = subprocess.run(
+                [sys.executable, '-B', str(CLI_SCRIPT), 'prepare', 'finalize',
+                 '--state-key', 'ans:1', '--state-dir', str(state_dir), '--worktree', str(wt), '--input', '-'],
+                input=json.dumps(fin_in), text=True, capture_output=True, check=True,
+            )
+            desc2 = json.loads(p2.stdout)['operations'][0]['args']['description']
+            self.assertIn('[auto-recommended] Plan Handoff — Execution mode:', desc2)
+            self.assertIn('[user-selected] 1-Gate — Authority Preset:', desc2)
+            self.assertNotIn('ghp_123456', desc2)
+
 
 class MockLinearGraphQL:
     def __init__(self):

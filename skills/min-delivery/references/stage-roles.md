@@ -11,15 +11,19 @@ exact gates and opt-out semantics without importing another project's commands.
 Every stage preserves user decisions and others' edits, follows repository rules,
 and stays inside the supplied work-context, files, and publication boundary.
 Return the mandatory final report from SKILL.md, including acceptance, evidence
-validity, review, separate publication states, risks, next action owner/prerequisite,
-and explicit No required follow-up when appropriate. Include revision/diff digest,
-artifact paths, commands/results, limitations, and
+validity, review, separate publication states, stage-level selected defaults
+(`auto-recommended`, `project-default`, or `user-selected`) for controller
+roll-up into the end-of-run **Selected Answers** report, risks, next action
+owner/prerequisite, and explicit No required follow-up when appropriate. Include
+revision/diff digest, artifact paths, commands/results, limitations, and
 runtime-exposed identity when available. End with `Status: DONE |
 DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT`, Summary, and any Concerns/Blockers.
 Do not recursively start the full lifecycle; return coordination to the controller.
-For Codex CLI and Antigravity CLI, carry the supplied per-issue identity/repair
-record through every stage. Report recurrence to the controller immediately;
-no stage resets allowance or bypasses SKILL.md's automatic-advancement stop.
+Across all four hosts (Codex App/CLI and Antigravity IDE/CLI), carry the supplied
+per-issue identity/repair record through every stage under the unified retry
+budget (`2 cause-aligned repairs -> 1 read-only diagnostic advice -> 1 final
+repair -> HARD STOP`). Report recurrence to the controller immediately; no stage
+resets allowance or bypasses SKILL.md's automatic-advancement stop.
 
 ## min-brainstorm
 

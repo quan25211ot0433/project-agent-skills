@@ -194,13 +194,15 @@ Each persistent runner (`inailso-ci-linux` and `inailso-ci-mac`) runs one job at
 ### Stage 3: Contract-Validated PR Creation
 
 1. **Author & Validate PR Body:**
-   - Include all required sections enforced by `scripts/ci/pr-body-contract.cjs`: `## End-to-end work summary`, `## Subagent delegation`, `## Technical decisions`, `## Deviations from plan`, `## Completion evidence`, `## Checklist`, `## Human actions required`, `## Linked Issues`, and `## Ship Mode`.
-   - Validate before creating or editing the PR:
+   - When `scripts/ci/pr-body-contract.cjs` is present in the active project, include all required sections (`## End-to-end work summary`, `## Subagent delegation`, `## Technical decisions`, `## Deviations from plan`, `## Completion evidence`, `## Checklist`, `## Human actions required`, `## Linked Issues`, and `## Ship Mode`), generate the strict verification block (`Verified:`, `Unverified:`, `Human review focus:`) via `pnpm delivery:receipt --format-pr-block` when declared, and run preflight + strict contract validation before creating or editing the PR (auto-selecting `--track1` when `scripts/ci/classify-change-risk.cjs` reports `mode === "track1"`):
      ```bash
-     node scripts/ci/pr-body-contract.cjs --file <pr-body-file.md>
+     pnpm delivery:receipt --format-pr-block
+     pnpm delivery:autopilot preflight --worktree <worktree> --session <session> --body-file <pr-body-file.md> [--run-gates]
+     node scripts/ci/pr-body-contract.cjs --strict-verification --file <pr-body-file.md>
      ```
+   - In projects without those Inailso utilities, discover the active PR template/checks per [references/project-contract.md](references/project-contract.md) and proceed via portable `gh pr create` / `gh pr edit`.
 2. **Push & Open/Update PR (or run `pnpm delivery:autopilot publish-pr`):**
-   - `pnpm delivery:autopilot publish-pr --worktree <worktree> --session <session> --title "<type>: <summary>" --body-file <pr-body-file.md>` (validates `--track1` vs full `pr-body-contract.cjs`, wakes stopped `inailso-ci-linux` when Custody v2 `preset` permits, pushes `-u origin <branch>`, opens/updates the PR, and watches checks), or manually:
+   - `pnpm delivery:autopilot publish-pr --worktree <worktree> --session <session> --title "<type>: <summary>" --body-file <pr-body-file.md>` (validates `--track1` vs full `pr-body-contract.cjs --strict-verification`, wakes stopped `inailso-ci-linux` when Custody v2 `preset` permits, pushes `-u origin <branch>`, opens/updates the PR, and watches checks), or manually:
    - `git push -u origin <branch>` (never `--force` unless explicitly instructed; never push directly to `main`).
    - `gh pr create --base main --head <branch> --title "<type>: <summary>" --body-file <pr-body-file.md>` (or `gh pr edit <PR> --body-file <pr-body-file.md>`).
 3. **Optional Scoped Linear Sync (`code_complete` / PR Open):**
@@ -344,7 +346,7 @@ After **every** Stage 5 merge (or when invoked directly on `main` / `origin/main
      node scripts/delivery/close-merged-plan.mjs --branch <branch> --head-sha "$BRANCH_HEAD_SHA" --plan <plan-path> --target-worktree <clean-linked-worktree>
      ```
      - When `.agents/plans-linear.json` sets `"enabled": true` and `.agents/skills/plans-linear-sync/scripts/sync_plans_linear.py` is present under authorized `merge`, run post-merge `--plan <plan-id>` synchronization (`Done`) against fetched `origin/main`, logging `LINEAR_SYNC_SKIPPED: <reason>` to `delivery-ledger.md` without blocking closure if credentials/MCP or Linear are unavailable.
-  3. Reset `unset BASE_MAIN_SHA` for the next target and confirm `scripts/ci/self-hosted-runner/manage.sh status` still shows `inailso-ci-linux` (plus any provisioned `inailso-ci-linux-2..4` workers) and `inailso-ci-mac` `online` (only run `manage.sh down --approve-destroy` / `manage.sh worker-down <slot>` / `manage.sh mac-down --approve-destroy` on explicit operator request). Shipping for this target is now complete; proceed to the next queued target or report final evidence.
+  3. Reset `unset BASE_MAIN_SHA` for the next target and confirm `scripts/ci/self-hosted-runner/manage.sh status` still shows `inailso-ci-linux` (plus any provisioned `inailso-ci-linux-2..4` workers) and `inailso-ci-mac` `online` (only run `manage.sh down --approve-destroy` / `manage.sh worker-down <slot>` / `manage.sh mac-down --approve-destroy` on explicit operator request). Shipping for this target is now complete; proceed to the next queued target or report final evidence including the session's **Selected answers** summary (`auto-recommended`, `user-selected`, `project-default`, or `None` when 0 decision prompts or auto-selected defaults occurred).
 
 - **If any local gate or integrated `main` CI job fails:**
   1. **Classify Blocker:** If `Type C` (runner offline / hosted billing failure with `steps: []`), recover runners via **Stage 4** (`manage.sh start` / `manage.sh mode self-hosted` within authorized runner administration) and re-dispatch `--ref main` without touching code.
@@ -357,7 +359,7 @@ After **every** Stage 5 merge (or when invoked directly on `main` / `origin/main
        git -C "$VERIFY_WT" checkout -b "fix/post-merge-${MAIN_SHA:0:7}-<slug>" origin/main
        ```
      - Keep `BASE_MAIN_SHA` unchanged so re-entry verifies the full cumulative range.
-     - Run **Stage 2** (`superpowers:systematic-debugging` → `superpowers:test-driven-development` RED/GREEN → `superpowers:requesting-code-review` → `superpowers:verification-before-completion` + `node .gitnexus/run.cjs detect-changes --scope all --repo .`), **Stage 3** (`node scripts/ci/pr-body-contract.cjs --file <pr-body-file.md>` + `git push -u origin <fix-branch>` + `gh pr create --base main`), **Stage 4** (persistent runner CI verification), and **Stage 5** (`gh pr merge --squash`), then re-enter **Stage 6** on the new `$MERGE_SHA` to prove integrated `origin/main` is clean.
+     - Run **Stage 2** (`superpowers:systematic-debugging` → `superpowers:test-driven-development` RED/GREEN → `superpowers:requesting-code-review` → `superpowers:verification-before-completion` + `node .gitnexus/run.cjs detect-changes --scope all --repo .`), **Stage 3** (`node scripts/ci/pr-body-contract.cjs --strict-verification --file <pr-body-file.md>` + `git push -u origin <fix-branch>` + `gh pr create --base main`), **Stage 4** (persistent runner CI verification), and **Stage 5** (`gh pr merge --squash`), then re-enter **Stage 6** on the new `$MERGE_SHA` to prove integrated `origin/main` is clean.
 
 ---
 

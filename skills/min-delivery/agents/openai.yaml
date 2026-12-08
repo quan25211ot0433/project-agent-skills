@@ -1,0 +1,7 @@
+interface:
+  display_name: "Min Delivery"
+  short_description: "Coordinate scoped implementation, verification, independent review, and authorized delivery"
+  default_prompt: "Use $min-delivery to deliver, verify, review, and report this task within the authorized boundary."
+
+policy:
+  allow_implicit_invocation: true

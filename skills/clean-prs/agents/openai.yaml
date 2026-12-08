@@ -1,0 +1,7 @@
+interface:
+  display_name: "Clean PRs"
+  short_description: "Synchronize a PR backlog plan, run parallel min-delivery audits, and sequentially repair or land PRs"
+  default_prompt: "Use $clean-prs to synchronize the PR register, audit uncertified PRs, and remediate the queue."
+
+policy:
+  allow_implicit_invocation: false
