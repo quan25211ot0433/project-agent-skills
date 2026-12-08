@@ -1,19 +1,21 @@
 ---
 name: ship-to-main
-description: "Use when auditing, fixing, verifying, or shipping one or more branches, worktrees, or open pull requests to main in the Inailso monorepo, or when post-merge origin/main requires clean-worktree verification and follow-up remediation on the persistent local self-hosted CI runners (inailso-ci-linux and inailso-ci-mac)."
+description: "Use when auditing, fixing, verifying, or shipping one or more branches, worktrees, or open pull requests to main across Git repositories, or when post-merge origin/main requires clean-worktree verification and follow-up remediation (including persistent self-hosted CI runners inailso-ci-linux and inailso-ci-mac when configured)."
 user-invocable: true
 argument-hint: "<worktree-path | branch-name | pr-number | origin/main> [...more-targets]"
 ---
 
 # Ship Branch, Worktree, or PR to `main` (`ship-to-main`)
 
-This bundle is adapted for Inailso only. Before activation in another project,
-adapt its commands, CI, custody and merge-proof contracts. Resolve
-`docs/min-delivery.md` from the active Git root (`git rev-parse --show-toplevel`)
-and require that guide plus every referenced project script before execution.
-The [original Inailso guide](https://github.com/quan25211ot0433/monorepoInailsokit/blob/main/docs/min-delivery.md)
+Read the [active project contract](references/project-contract.md) first and
+resolve `<worktree-root>` via `git rev-parse --show-toplevel`. When
+`docs/min-delivery.md` is present (or required by `AGENTS.md`), read it from
+the active Git root and enforce every referenced project gate and utility. When
+optional and absent in another repository, discover setup, checks, CI, and
+merge rules from `AGENTS.md`, `README.md`, manifests, and `.github/workflows`
+via the portable Git/GitHub and `worktree-preflight.py` merge-proof path. The
+[original Inailso guide](https://github.com/quan25211ot0433/monorepoInailsokit/blob/main/docs/min-delivery.md)
 is reference only and does not supply the active project's authority.
-Read the [active project contract](references/project-contract.md) first.
 
 Before any checkout removal, run from the active Git root:
 `python3 .agents/skills/min-delivery/scripts/worktree-preflight.py --worktree "<wt-path>"`.

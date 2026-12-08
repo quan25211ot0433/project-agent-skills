@@ -15,7 +15,7 @@
     "scripts/linear_report_format.py": "68e7073397ffe0df256bfdd199f81f4b51c862cc94e72409b75da55b6ea89c6e",
     "scripts/linear_report_transport.py": "4842ada0c3e7be94ad5637e947233f438adaafc49446f14d87690f437d0d65c2",
     "scripts/sync-installations.py": "d3f8ed02ffbfc3d3321de91e04bc9273c62b2c5bf3f51d29e9805892cb8d7bab",
-    "scripts/test-bundle-policies.py": "c22554a078950fbcdb88efe22184820edf65109191f3a036865dadcb7b532e97",
+    "scripts/test-bundle-policies.py": "611fdad6a6933222d242efffdea395bc98c2bb2acd77ce1be98c3cd9d412fd18",
     "scripts/test-evals.py": "6df8928718e596d5aef9291e1229877d6f7c70cfd98cb23ce7268253cdd444a5",
     "scripts/test-linear-session-report.py": "c766f2cb752a7f6e642965a0f36f0c8d6e982f2b653227dde51f15aa887229a1",
     "scripts/test-sync-installations.py": "f2be91ac761edb64a1873f45d525ebd9a93d150b8e94a7c3126b2de5ad2fc9f3",

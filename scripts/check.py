@@ -29,6 +29,7 @@ REQUIRED_SUITES = (
     'skills/clean-prs/scripts/test-clean-prs-install.py',
     'skills/one-gate/scripts/test-one-gate-install.py',
     'skills/ship-and-clean/scripts/test-ship-and-clean-install.py',
+    'scripts/test-global-skills.py',
 )
 
 # Retain each script's normal __main__/unittest.main behavior in its own process.

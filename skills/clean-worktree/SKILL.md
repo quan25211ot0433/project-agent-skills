@@ -1,19 +1,21 @@
 ---
 name: clean-worktree
-description: "Use when retiring, consolidating, or cleaning up secondary Git worktrees and branches in the Inailso monorepo (cleanWorkTree / clean-worktree), or when active feature, bugfix, or detached worktrees have accumulated and workspace checkouts need to be landed and reclaimed safely."
+description: "Use when retiring, consolidating, or cleaning up secondary Git worktrees and branches across Git repositories (cleanWorkTree / clean-worktree), or when active feature, bugfix, or detached worktrees have accumulated and workspace checkouts need to be landed and reclaimed safely."
 user-invocable: true
 argument-hint: "[<worktree-path | branch-name> ... | --all] [--dry-run] [--no-merge | --local-only] [--quarantine --reason \"<text>\"] [--superseded-by=<#PR>]"
 ---
 
 # Merge Secondary Worktrees to `main` & Delete Them (`clean-worktree` / `cleanWorkTree`)
 
-This bundle is adapted for Inailso only. Before activation in another project,
-adapt its commands, CI, custody and merge-proof contracts. Resolve
-`docs/min-delivery.md` from the active Git root (`git rev-parse --show-toplevel`)
-and require that guide plus every referenced project script before execution.
-The [original Inailso guide](https://github.com/quan25211ot0433/monorepoInailsokit/blob/main/docs/min-delivery.md)
+Read the [active project contract](../ship-to-main/references/project-contract.md)
+first and resolve `<worktree-root>` via `git rev-parse --show-toplevel`. When
+`docs/min-delivery.md` is present (or required by `AGENTS.md`), read it from
+the active Git root and enforce every referenced project gate and utility. When
+optional and absent in another repository, discover setup, checks, CI, and
+merge rules from `AGENTS.md`, `README.md`, manifests, and `.github/workflows`
+via the portable Git/GitHub and `worktree-preflight.py` merge-proof path. The
+[original Inailso guide](https://github.com/quan25211ot0433/monorepoInailsokit/blob/main/docs/min-delivery.md)
 is reference only and does not supply the active project's authority.
-Read the [active project contract](../ship-to-main/references/project-contract.md) first.
 
 Before any checkout removal, run from the active Git root:
 `python3 .agents/skills/min-delivery/scripts/worktree-preflight.py --worktree "<wt-path>"`.
