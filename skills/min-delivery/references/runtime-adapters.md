@@ -91,9 +91,10 @@ does not block). Do not edit global settings, create outer CLI sessions, or use
 `codex exec` as an orchestration bypass.
 
 Establish whether the active host is Codex CLI or Codex App from session/runtime
-evidence. Only CLI uses SKILL.md's phase loop and recurrence stop; App retains
-the existing workflow, except for follow-up loop items, which use the
-loop-wide one-repair stop. Do not infer CLI solely from the installation path. Codex
+evidence. CLI runs SKILL.md's automatic multi-phase continuation loop; both Codex
+CLI and Codex App (including phase loops and follow-up loops) enforce the unified
+retry budget (`2 cause-aligned repairs` -> `1` `read-only diagnostic advice` ->
+`1` final repair -> `HARD STOP`). Do not infer CLI solely from the installation path. Codex
 delegates execute inside the isolated worktree path; during worktree teardown,
 ensure the shell CWD is restored to the primary repository root (`cd "$MAIN_REPO_ROOT"`
 or pass `-C "$MAIN_REPO_ROOT"`) before running `git worktree remove`.
@@ -154,11 +155,12 @@ Sources: [Codex skills](https://developers.openai.com/codex/skills),
 [Antigravity subagents](https://antigravity.google/docs/subagents/), and installed
 CLI help. Live schemas and account model inventories resolve version differences.
 
-Apply SKILL.md's CLI phase loop and recurrence stop in Antigravity CLI, including
+Apply SKILL.md's CLI phase continuation loop in Antigravity CLI, including
 intermediate reports, prerequisite checks, and durable per-issue repair records;
-Antigravity IDE retains the interactive App/IDE workflow and two-attempt advisory
-policy, except for follow-up loop items, which use the loop-wide one-repair
-stop. Selected-session model inheritance does not alter that stop.
+both Antigravity CLI and Antigravity IDE (including phase loops and follow-up
+loops) enforce the unified retry budget (`2 cause-aligned repairs` -> `1`
+`read-only diagnostic advice` -> `1` final repair -> `HARD STOP`). Selected-session
+model inheritance does not alter that stop.
 
 ## Install and verify global aliases
 

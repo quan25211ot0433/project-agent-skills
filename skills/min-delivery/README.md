@@ -84,9 +84,8 @@ Explicit user model/effort choices win. Read-only `xhigh` advice on Codex
 (capped cleanly at `high` if unsupported; separate read-only `Model: "inherit"`
 delegate on Antigravity) handles unresolved architectural tradeoffs,
 consequential unresolved technical decisions during coordination, shipping,
-deployment, or auxiliary work, explicit `--advice` checkpoints, and—outside the
-Codex CLI and Antigravity CLI phase loop and the follow-up loop—diagnostic
-advice after two distinct repair attempts without progress. High effort (`high`
+deployment, or auxiliary work, explicit `--advice` checkpoints, and diagnostic
+advice after two distinct repair attempts without progress across all four hosts. High effort (`high`
 on Codex; `Model: "inherit"` on Antigravity) handles complex logic, concurrency,
 difficult test diagnosis, and security/data/contract review. Escalations are
 announced and recorded; composed skill defaults do not change the shared model
@@ -98,13 +97,16 @@ implementation, required verification and review, then report result, evidence,
 status, the exact next phase and prerequisites as a progress update and continue
 automatically. Explicit checkpoints, required prerequisites and publication
 limits still stop advancement; `check` and `plan-only` retain their boundaries.
-A new issue permits one cause-aligned automatic repair. If it persists or recurs,
-the whole automatic phase loop stops with reproduction, expected/actual behavior,
-sanitized evidence, repair/check history, impact, proven versus suspected cause,
-owner and exact resume condition. Issue identity and allowance survive phases,
-delegates and chats; generic resume or advice cannot grant another repair.
-Another repair requires explicit user authorization. Codex App and Antigravity
-IDE retain their existing workflow and advisory policy.
+Across all four hosts (Codex CLI, Antigravity CLI, Codex App, and Antigravity
+IDE), phase loops, and follow-up loops, each distinct post-green issue follows
+the unified retry budget (`2 cause-aligned repairs -> 1 read-only diagnostic
+advice -> 1 final repair -> HARD STOP`, excluding initial TDD `RED` and
+in-flight compile errors). If the issue still recurs, automatic advancement
+stops immediately with reproduction, expected/actual behavior, sanitized
+evidence, repair/check history, impact, proven versus suspected cause, owner and
+exact resume condition. Issue identity and allowance survive phases, delegates
+and chats; generic resume or advice cannot grant another repair beyond the
+unified budget without explicit user authorization.
 
 Plan checks are automatic before implementation:
 
@@ -204,9 +206,10 @@ Use the accepted plan attached to this chat. Implement, test, and review locally
 ```
 
 Executable `min-delivery` runs loop remaining `Next steps` for the current task
-or supplied report to done by default (no item cap; see the
+or supplied report to done by default unless `<worktree-root>/docs/min-delivery.md`
+declares `--no-follow-up` as the standing project default (no item cap when active; see the
 [follow-up loop](references/follow-up-loop.md)). Pass `--max-followups N` to cap
-items, or `--no-follow-up` for a single-pass run:
+items, `--follow-up` to opt in explicitly, or `--no-follow-up` for a single-pass run:
 
 ```text
 $min-delivery --max-followups 3 --local-only
@@ -279,9 +282,11 @@ request and its notification policy.
 Composed skill defaults do not add issue creation, version changes, or social/wiki
 publication. Project-required docs and journal work still apply.
 
-Follow current repository plans, docs, quality gates, and process rules.
-Report final revision, artifacts, checks, worktree disposition, remaining gaps,
-and publication state. Missing services, credentials, runners, or required checks block a gate.
+Follow current repository plans, docs, quality gates, and process rules, including
+the [Auto-Recommended and Selected Answers contract](references/auto-recommended.md)
+(`--interactive` to opt out of Tier 1/Tier 2 batching).
+Report final revision, artifacts, checks, worktree disposition, selected answers,
+remaining gaps, and publication state. Missing services, credentials, runners, or required checks block a gate.
 A setup check does not prove application stages ran.
 
 Validate with the installed skill creator's `quick_validate.py` and discover any

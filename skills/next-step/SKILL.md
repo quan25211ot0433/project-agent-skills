@@ -49,6 +49,7 @@ All operations adhere to the monotonic authority ladder defined in `docs/min-del
 After completion or early exit, emit:
 - **Passes completed:** `<ran>/<MAX_PASSES>` (`COMPLETED_BUDGET` | `NO_REMAINING_STEPS` | `BOUNDARY_REACHED` | `BLOCKED` | `NEEDS_DECISION`)
 - **Pass receipts:** Bullet per executed pass with modified paths and verification result.
+- **Selected answers:** Table of `auto-recommended`, `project-default`, and `user-selected` decisions resolved across passes, or `None`.
 - **Remaining next steps:** Remaining items with authorization prerequisites, or `None`.
 
 ## Red Flags
@@ -56,4 +57,4 @@ After completion or early exit, emit:
 - *Pausing after Pass 1:* Run Pass 2 in same turn when budget and work remain.
 - *Pushing from report list:* Stop at `BOUNDARY_REACHED`.
 - *Inventing filler edits:* Exit early with `NO_REMAINING_STEPS`.
-- *Retrying broken tests on Pass 2:* Max 1 repair; halt with `BLOCKED` on recurrence.
+- *Retrying broken tests across passes:* Enforce the unified retry budget (max 2 repairs -> read-only advice -> 1 repair -> `BLOCKED`); never burn Pass `k+1` retrying broken state.

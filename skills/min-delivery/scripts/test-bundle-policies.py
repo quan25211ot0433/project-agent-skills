@@ -14,6 +14,7 @@ class ResourceTests(unittest.TestCase):
     def test_local_document_links_resolve(self):
         files = [ROOT / name / 'SKILL.md' for name in
                  ('min-delivery', 'ship-to-main', 'clean-worktree', 'plans-linear-sync')]
+        files.append(ROOT / 'min-delivery/references/auto-recommended.md')
         files.append(ROOT / 'ship-to-main/references/project-contract.md')
         files.append(ROOT / 'plans-linear-sync/references/schema-and-mappings.md')
         for document in files:
@@ -80,7 +81,7 @@ class PolicyTests(unittest.TestCase):
                        'Report mode', 'Discovery mode', 'plans/active/',
                        'current task or plan', 'out-of-scope',
                        'candidate work, not authority', 'deferred',
-                       'one cause-aligned repair', 'entire loop',
+                       '2 cause-aligned repairs', 'read-only diagnostic advice', 'entire loop',
                        'Follow-up k/N:', 'count toward the same cap', 'all four hosts',
                        'Only executed items count', 'share one worktree',
                        'verified item locally', 'never create one PR per item',
@@ -90,13 +91,17 @@ class PolicyTests(unittest.TestCase):
                        'Never make filler edits'):
             self.assertIn(phrase, loop)
         self.assertNotIn('Default cap: 5', loop)
+        self.assertNotIn('one cause-aligned repair', loop)
         for reason in ('NO_REMAINING_STEPS', 'CAP_REACHED', 'NEEDS_DECISION',
                        'BOUNDARY_REACHED', 'BLOCKED', 'explicit user checkpoint'):
             self.assertIn(reason, loop)
 
     def test_follow_up_host_repair_exception(self):
         text = (ROOT / 'min-delivery/references/runtime-adapters.md').read_text()
-        self.assertGreaterEqual(text.count('except for follow-up loop items'), 2)
+        self.assertNotIn('except for follow-up loop items', text)
+        self.assertNotIn('loop-wide one-repair', text)
+        self.assertIn('2 cause-aligned repairs', text)
+        self.assertIn('read-only diagnostic advice', text)
 
     def test_follow_up_pointers(self):
         step = (ROOT / 'next-step/SKILL.md').read_text()
@@ -296,6 +301,42 @@ class PolicyTests(unittest.TestCase):
                         'linear-report-resume-reuse'):
             self.assertIn(case_id, cases)
             self.assertTrue(cases[case_id]['assertions'])
+
+    def test_auto_recommended_selected_answers_compaction_and_unified_retry(self):
+        auto_ref = ROOT / 'min-delivery/references/auto-recommended.md'
+        self.assertTrue(auto_ref.is_file(), 'missing min-delivery/references/auto-recommended.md')
+        auto_text = auto_ref.read_text()
+        self.assertLessEqual(len(auto_text.rstrip('\n').split('\n')), 130)
+        for token in ('Tier 1', 'Tier 2', 'Tier 3', 'Selected Answers',
+                      'auto-recommended', 'user-selected', 'project-default', '--interactive'):
+            self.assertIn(token, auto_text, f'auto-recommended.md missing {token}')
+
+        openai_yaml = ROOT / 'min-delivery/agents/openai.yaml'
+        self.assertTrue(openai_yaml.is_file(), 'missing min-delivery/agents/openai.yaml')
+        yaml_text = openai_yaml.read_text()
+        self.assertIn('allow_implicit_invocation: true', yaml_text)
+        self.assertIn('$min-delivery', yaml_text)
+
+        skill_path = ROOT / 'min-delivery/SKILL.md'
+        self.assertLess(len(skill_path.read_bytes()), 30_000, 'min-delivery/SKILL.md must stay < 30,000 bytes')
+        skill_text = skill_path.read_text()
+        for token in ('references/auto-recommended.md', '**Selected answers:**'):
+            self.assertIn(token, skill_text, f'min-delivery/SKILL.md missing {token}')
+
+        next_step = (ROOT / 'next-step/SKILL.md').read_text()
+        self.assertIn('**Selected answers:**', next_step)
+        self.assertIn('up to 2 repairs, then read-only advice, then 1 more', next_step)
+        self.assertNotIn('Max 1 repair', next_step)
+
+        for rel in ('SKILL.md', 'README.md', 'references/runtime-adapters.md', 'references/follow-up-loop.md'):
+            doc = (ROOT / 'min-delivery' / rel).read_text()
+            for retired in ('one cause-aligned automatic repair', 'one cause-aligned repair',
+                            'one-repair recurrence stop', 'loop-wide one-repair',
+                            'except for follow-up loop items'):
+                self.assertNotIn(retired, doc, f'min-delivery/{rel} contains retired retry phrase: {retired}')
+
+        stage_roles = (ROOT / 'min-delivery/references/stage-roles.md').read_text().lower()
+        self.assertIn('selected defaults', stage_roles)
 
 
 if __name__ == '__main__':

@@ -46,7 +46,8 @@ class EvalsTests(unittest.TestCase):
         # 1. repair-escalation
         self.assertIn('repair-escalation', self.evals_by_id)
         esc = self.evals_by_id['repair-escalation']['expected_output'].lower()
-        self.assertTrue('diagnostic advice' in esc or 'astra medium' in esc)
+        self.assertIn('diagnostic advice', esc)
+        self.assertNotIn('astra medium', esc)
 
         # 2. codex-cli-recurrence-stop
         self.assertIn('codex-cli-recurrence-stop', self.evals_by_id)
@@ -78,6 +79,15 @@ class EvalsTests(unittest.TestCase):
         self.assertIn('worktree-cleanup-failed-verification', self.evals_by_id)
         failed_v = self.evals_by_id['worktree-cleanup-failed-verification']['expected_output'].lower()
         self.assertTrue('close-merged-plan' in failed_v or 'merged' in failed_v or 'preserve' in failed_v)
+
+    def test_auto_recommended_and_selected_answers_evals(self):
+        for case_id in (
+            'auto-recommended-tier1-and-selected-answers-report',
+            'auto-recommended-interactive-opt-out',
+            'auto-recommended-never-escalates-authority',
+        ):
+            self.assertIn(case_id, self.evals_by_id)
+            self.assertTrue(self.evals_by_id[case_id]['assertions'])
 
 
 if __name__ == '__main__':

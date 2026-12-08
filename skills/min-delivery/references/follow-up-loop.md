@@ -15,8 +15,11 @@ accepted as an explicit alias.
 Exclude read-only and non-mutating routes from looping: `check`, `plan-only`,
 `Other maintenance / audit`, and `Existing PR` review-only runs stop at their
 report without entering the loop. Passing `--no-follow-up` disables the loop for
-a single-pass run. Quoted, reviewed, or prior-turn reports do not auto-queue
-unrelated work.
+a single-pass run. When `<worktree-root>/docs/min-delivery.md` (or repository
+`AGENTS.md`) declares `--no-follow-up` as the standing project default, honor
+that single-pass default (`project-default` in **Selected Answers**) unless the
+user explicitly passes `--follow-up` or `--max-followups N`. Quoted, reviewed,
+or prior-turn reports do not auto-queue unrelated work.
 
 Default: no item cap — loop until `NO_REMAINING_STEPS`, `BOUNDARY_REACHED`,
 `NEEDS_DECISION`, or `BLOCKED`. `--max-followups N` caps the run to a positive
@@ -83,12 +86,13 @@ bounded route and lifecycle.
 
 ## Recurrence
 
-Apply the one cause-aligned repair rule across the entire loop. If the same issue
-persists or reappears after its repair, stop the entire loop with `BLOCKED`; do
-not switch to another item. Persist issue records in the ledger across items; a
-renamed symptom or new item does not reset the allowance. In follow-up mode this
-applies on all four hosts and replaces the App and IDE two-attempt advisory
-allowance for loop items.
+Apply SKILL.md's unified retry budget (`2 cause-aligned repairs` -> `1`
+`read-only diagnostic advice` -> `1` final repair -> `HARD STOP`, excluding
+initial TDD `RED` and in-flight compile errors) across the entire loop on
+all four hosts. If the same post-green issue persists or reappears after exhausting
+that budget, stop the entire loop immediately with `BLOCKED`; do not attempt a
+fourth repair or switch to another item. Persist issue records in the ledger
+across items; a renamed symptom or new item does not reset the allowance.
 
 ## Receipt
 
