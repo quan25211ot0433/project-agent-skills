@@ -1,0 +1,7 @@
+interface:
+  display_name: "Auto-Deliver Plan"
+  short_description: "Implement validated plans to PR, run pre-merge clean-prs audit and repair, merge, and retire worktrees"
+  default_prompt: "Use $auto-deliver-plan to execute this plan hands-off through implementation, PR CI, clean-prs audit, merge, and cleanup."
+
+policy:
+  allow_implicit_invocation: false

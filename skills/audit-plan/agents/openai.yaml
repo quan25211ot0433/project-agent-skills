@@ -1,0 +1,7 @@
+interface:
+  display_name: "Audit Plan"
+  short_description: "Validate plan logic, cross-app workflows, and codebase alignment with one upfront Q&A gate"
+  default_prompt: "Use $audit-plan to validate this plan's logic and app workflows, resolve ambiguities upfront, and stamp it ready."
+
+policy:
+  allow_implicit_invocation: true

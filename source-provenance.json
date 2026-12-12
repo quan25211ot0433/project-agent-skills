@@ -35,7 +35,7 @@
       "path": "README.md",
       "origin": "project-agent-skills@4c7f8290c2629da6841f3e4ef71eb1862033e4a6/README.md",
       "original_sha256": "840775b6304fe43b5d202093dd2a8eb42bb19f14a9312b4bdea13adfd20256fa",
-      "public_sha256": "b664132a5c336d422763bfd1600a39084a6087ee437c754297dbab8df45f3164",
+      "public_sha256": "7ea069297c7edc4ef890ecb3a231a7fe88524ce8f2a6389669f544d10c0b209f",
       "transformations": [
         {
           "type": "maintained-distribution-file",
@@ -138,7 +138,7 @@
       "path": "scripts/check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "70c8bab0327044ab9437f4637aa57a6b22bdf675ae8b7470cf2a0a05e9df246e",
-      "public_sha256": "f14c63faa752a7f1173f84096bc0b7c75c0f01c5da61e5780127ac3ff6575914",
+      "public_sha256": "a3516245b74192ffcf3ba417472e0d9f4f8c3e13c5de616cc56a398c4abb5c57",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -187,7 +187,7 @@
       "path": "scripts/global-skills.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "b8cce54ad1cbfd74a717de505206a8cefeb1db3b1bb5ae464268b2d37ab56ee8",
-      "public_sha256": "b8cce54ad1cbfd74a717de505206a8cefeb1db3b1bb5ae464268b2d37ab56ee8",
+      "public_sha256": "9fbb34a1e801eb2671a8701b4bca66a142c49b0394c49817fdda831a4494476d",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -274,7 +274,7 @@
       "path": "scripts/test-check.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "9b7e8f0b2d7ba8a68fa734fa351d5ab7f8f4e58cc692a073da3f253e2f02ed03",
-      "public_sha256": "1233ee6b34d074c0dc77ac35a4a7f23111c92e0f52a66d458c35532fc4e0898b",
+      "public_sha256": "d258adf3a3ad335614b25dc51ae4ac41b9425b84f70d16b3601c231bbdd63467",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -311,7 +311,7 @@
       "path": "scripts/test-global-skills.py",
       "origin": "project-agent-skills/maintained-distribution",
       "original_sha256": "054cf7e055834bc4b7923cd1e48c6155da72e3c7395a5efba4a3420af94ff403",
-      "public_sha256": "054cf7e055834bc4b7923cd1e48c6155da72e3c7395a5efba4a3420af94ff403",
+      "public_sha256": "49cebcd284f3a6cf9e5dc86fbb669759e6a46105ecede1bf2e51befbf17d4f9c",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -386,6 +386,162 @@
         {
           "type": "inventory-coverage-reconciliation",
           "description": "Record an existing compatible distribution file."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/SKILL.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "aea0e6a7d3cbe6861771b0c669e33e42dfba77d88d862ef1f107271de1a9cbb3",
+      "public_sha256": "aea0e6a7d3cbe6861771b0c669e33e42dfba77d88d862ef1f107271de1a9cbb3",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "8cd4c67221ba88374f86171a123ce19d0fdfdde63b4513dd0b9bf02d7f516a77",
+      "public_sha256": "8cd4c67221ba88374f86171a123ce19d0fdfdde63b4513dd0b9bf02d7f516a77",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/references/workflow-audit-lenses.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "29f50ec5e646681329b1a87e5db12106a35068c3881f4013c643c7481b6297f8",
+      "public_sha256": "29f50ec5e646681329b1a87e5db12106a35068c3881f4013c643c7481b6297f8",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/scripts/audit_plan.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "93daf2c1a04c916a0c3e7d426d6ba0b99d9bce0fedab240ee499abd96f74c850",
+      "public_sha256": "93daf2c1a04c916a0c3e7d426d6ba0b99d9bce0fedab240ee499abd96f74c850",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/scripts/install_skill.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "3d5818e39c44bf2b4a8a518853e20e25030353d7baa99a4bc69b917a51576669",
+      "public_sha256": "3d5818e39c44bf2b4a8a518853e20e25030353d7baa99a4bc69b917a51576669",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/scripts/test-audit-plan-install.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "31ae2afe865bf7c203685f3abd9114bb80dd6e6292a26374389226a696ed34f7",
+      "public_sha256": "31ae2afe865bf7c203685f3abd9114bb80dd6e6292a26374389226a696ed34f7",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/audit-plan/scripts/test-audit-plan.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "c32ab1444dbdebbdc6eb23db9624ec25204811b49070e0e9b0254077268d8256",
+      "public_sha256": "c32ab1444dbdebbdc6eb23db9624ec25204811b49070e0e9b0254077268d8256",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/auto-deliver-plan/SKILL.md",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "9ee663be5efba15747a01cef497ff55baf8773b17e6746957e24df86a26ab21a",
+      "public_sha256": "9ee663be5efba15747a01cef497ff55baf8773b17e6746957e24df86a26ab21a",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/auto-deliver-plan/agents/openai.yaml",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "7268aad027650646c623990e42df3e4f37640968bc57adabb39ff9240ad648ea",
+      "public_sha256": "7268aad027650646c623990e42df3e4f37640968bc57adabb39ff9240ad648ea",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/auto-deliver-plan/scripts/install_skill.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "450e24d11b8246132cf27230928789b7582f9ecbf6372bb38c11bdc3bee92794",
+      "public_sha256": "450e24d11b8246132cf27230928789b7582f9ecbf6372bb38c11bdc3bee92794",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/auto-deliver-plan/scripts/plan_queue.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "a4b075797837f9c3717e0b9513249f0a63bfcddb83f448c4df5f6a8d4e72dc66",
+      "public_sha256": "a4b075797837f9c3717e0b9513249f0a63bfcddb83f448c4df5f6a8d4e72dc66",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/auto-deliver-plan/scripts/test-auto-deliver-plan-install.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "1841f5172c6cf9aa82873f681762739fc6400dfdcadddf55cd25834632585c70",
+      "public_sha256": "1841f5172c6cf9aa82873f681762739fc6400dfdcadddf55cd25834632585c70",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
+        }
+      ]
+    },
+    {
+      "path": "skills/auto-deliver-plan/scripts/test-auto-deliver-plan.py",
+      "origin": "project-agent-skills/maintained-distribution",
+      "original_sha256": "1b61a05aed977eb7fab18472ec99719d9e7317de81df20ac44ddffc437d42efd",
+      "public_sha256": "1b61a05aed977eb7fab18472ec99719d9e7317de81df20ac44ddffc437d42efd",
+      "transformations": [
+        {
+          "type": "new-maintained-source",
+          "description": "Portable plan audit (audit-plan) and zero-touch auto-delivery (auto-deliver-plan) skill bundles and unittest suites."
         }
       ]
     },
@@ -1012,7 +1168,7 @@
       "path": "skills/min-delivery/scripts/test-bundle-policies.py",
       "origin": "project-agent-skills/workspace-maintenance",
       "original_sha256": "d9b611dadd5ca6e3c62aea3dc094b6ac6c8f92920d3d842a9da7a9f2e4323748",
-      "public_sha256": "611fdad6a6933222d242efffdea395bc98c2bb2acd77ce1be98c3cd9d412fd18",
+      "public_sha256": "e3a9f6cfe49b722401834aea2f874451adf577f1c8606d311fc41da2b8e2af6f",
       "transformations": [
         {
           "type": "new-maintained-source",
@@ -1763,5 +1919,16 @@
         ]
       }
     ]
-  }
+  },
+  "history": [
+    {
+      "date": "2026-12-12",
+      "base_commit": "2078d2afad2e37cadc281bd52eba410f3df977c5",
+      "changes": [
+        "Add portable audit-plan skill bundle (audit_plan.py inspect/stamp, 4-lens app-workflow reference, and SHA-256 installer) for pre-implementation plan validation and single-batch Q&A stamping",
+        "Add portable auto-deliver-plan skill bundle (plan_queue.py select and SHA-256 installer) for zero-manual-operation plan execution chained with pre-merge clean-prs audit/auto-repair",
+        "Expand scripts/global-skills.py to 10 portable skills with legacy subset-receipt update support and register 26 required unittest suites in scripts/check.py"
+      ]
+    }
+  ]
 }

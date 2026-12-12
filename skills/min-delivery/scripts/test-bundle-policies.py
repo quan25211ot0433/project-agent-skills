@@ -21,6 +21,8 @@ ALL_SKILLS = (
     'clean-prs',
     'one-gate',
     'ship-and-clean',
+    'audit-plan',
+    'auto-deliver-plan',
 )
 
 
@@ -31,6 +33,7 @@ class ResourceTests(unittest.TestCase):
         files.append(ROOT / 'ship-to-main/references/project-contract.md')
         files.append(ROOT / 'plans-linear-sync/references/schema-and-mappings.md')
         files.append(ROOT / 'clean-prs/references/plan-and-register-schema.md')
+        files.append(ROOT / 'audit-plan/references/workflow-audit-lenses.md')
         for document in files:
             self.assertTrue(document.is_file(), f'missing bundled document: {document}')
             prose = re.sub(r'`[^`\n]+`', '', re.sub(r'```[\s\S]*?```', '', document.read_text()))
@@ -364,7 +367,7 @@ class PolicyTests(unittest.TestCase):
         self.assertIn('selected defaults', stage_roles)
 
     def test_sibling_openai_yaml_and_ship_preflight_tokens(self):
-        explicit_only = {'ship-to-main', 'clean-worktree', 'clean-prs', 'one-gate', 'ship-and-clean'}
+        explicit_only = {'ship-to-main', 'clean-worktree', 'clean-prs', 'one-gate', 'ship-and-clean', 'auto-deliver-plan'}
         for skill in ALL_SKILLS:
             yaml_path = ROOT / skill / 'agents/openai.yaml'
             self.assertTrue(yaml_path.is_file(), f'missing openai.yaml for {skill}')
@@ -381,7 +384,7 @@ class PolicyTests(unittest.TestCase):
             self.assertIn(token, ship)
         for sibling in ('clean-worktree', 'clean-prs'):
             self.assertIn('Selected answers', (ROOT / sibling / 'SKILL.md').read_text())
-        for portable in ('one-gate', 'ship-and-clean'):
+        for portable in ('one-gate', 'ship-and-clean', 'audit-plan', 'auto-deliver-plan'):
             self.assertIn('Selected Answers', (ROOT / portable / 'SKILL.md').read_text())
 
     def test_portable_multi_repo_activation_headers(self):

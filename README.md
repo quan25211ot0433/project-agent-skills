@@ -19,6 +19,8 @@ Standalone portable skills install independently into `<project>/.agents/skills/
 | [clean-prs](skills/clean-prs/SKILL.md) | Atomic PR backlog `sync-plan`, parallel read-only `min-delivery` audits, and sequential repair/landing via `skills/clean-prs/scripts/install_skill.py`. |
 | [one-gate](skills/one-gate/SKILL.md) | Single upfront `Design + Plan + Selected Answers Preview + Preset` checkpoint (`ship-and-clean`, `pr-only`, `local-only`) with `pnpm delivery:autopilot` or portable `min-delivery` fallback via `skills/one-gate/scripts/install_skill.py`. |
 | [ship-and-clean](skills/ship-and-clean/SKILL.md) | Unified existing-target ship + CWD-safe retirement (`Mode A`) or new-task `one-gate --preset ship-and-clean` (`Mode B`) via `skills/ship-and-clean/scripts/install_skill.py`. |
+| [audit-plan](skills/audit-plan/SKILL.md) | Pre-implementation plan & cross-app workflow validation, stale-path inspection (`audit_plan.py inspect`), single-batch Q&A gate, and atomic `agent_code_ready` stamping (`audit_plan.py stamp`) via `skills/audit-plan/scripts/install_skill.py`. |
+| [auto-deliver-plan](skills/auto-deliver-plan/SKILL.md) | Zero-manual-operation plan execution (`plan_queue.py select`), PR publication, pre-merge `clean-prs --pr <N>` whole-diff & CI audit/auto-repair, squash-merge, and worktree retirement via `skills/auto-deliver-plan/scripts/install_skill.py`. |
 
 ### Optional repository `AGENTS.md` Auto-Recommended & `Selected Answers` snippet
 
@@ -72,8 +74,9 @@ For user-global fallback discovery across repositories without `.agents/skills`,
 run `python3 -B scripts/global-skills.py install --from /path/to/clean-source [--home "$HOME"]`
 (`update [--from /path/to/clean-source]` to advance to a new clean commit; `check`
 for offline SHA-256 verification). It atomically populates `<home>/.codex/skills/<name>`
-across all eight portable skills (`min-delivery`, `next-step`, `ship-to-main`,
-`clean-worktree`, `plans-linear-sync`, `clean-prs`, `one-gate`, `ship-and-clean`)
+across all ten portable skills (`min-delivery`, `next-step`, `ship-to-main`,
+`clean-worktree`, `plans-linear-sync`, `clean-prs`, `one-gate`, `ship-and-clean`,
+`audit-plan`, `auto-deliver-plan`)
 with a `0600` receipt (`.codex/skills/.project-agent-skills-global.json`) and
 `<home>/.gemini/config/skills/<name>` directory symlinks while preserving unmanaged
 user skills and allowing repository-local `.agents/skills` copies to take precedence.

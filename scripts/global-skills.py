@@ -4,13 +4,12 @@ from __future__ import annotations
 import argparse, hashlib, json, os, re, shutil, stat, subprocess, sys, tempfile
 from pathlib import Path
 
-ALL_SKILLS = ('min-delivery', 'next-step', 'ship-to-main', 'clean-worktree', 'plans-linear-sync', 'clean-prs', 'one-gate', 'ship-and-clean')
+ALL_SKILLS = ('min-delivery', 'next-step', 'ship-to-main', 'clean-worktree', 'plans-linear-sync', 'clean-prs', 'one-gate', 'ship-and-clean', 'audit-plan', 'auto-deliver-plan')
 RECEIPT_NAME = '.project-agent-skills-global.json'
 DISCOVERY_DIRS = ('.agents/skills', '.codex/skills', '.gemini/skills', '.gemini/config/skills', '.gemini/antigravity-cli/skills', '.agent/skills', '.claude/skills')
 EXPECTED_ALIASES = {f'.gemini/config/skills/{n}': f'.codex/skills/{n}' for n in ALL_SKILLS}
 
-class GlobalSkillsError(RuntimeError):
-    """Raised when preflight validation, verification, or atomic swap fails."""
+class GlobalSkillsError(RuntimeError): pass
 
 def require(condition: object, message: str) -> None:
     if not condition: raise GlobalSkillsError(message)
@@ -27,8 +26,7 @@ def decode_json(text: str) -> object:
     def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
         out: dict[str, object] = {}
         for k, v in pairs:
-            require(k not in out, f'Duplicate JSON key: {k}')
-            out[k] = v
+            require(k not in out, f'Duplicate JSON key: {k}'); out[k] = v
         return out
     return json.loads(text, object_pairs_hook=unique)
 
@@ -77,7 +75,7 @@ def read_source_payload(raw_source: Path | str, home: Path) -> tuple[Path, str, 
     require(all('SKILL.md' in files for files in bundles.values()), 'Incomplete source skill bundle')
     return source, rev, bundles
 
-def verify_installation(raw_home: Path | str) -> dict[str, object]:
+def verify_installation(raw_home: Path | str, allow_subset: bool = False) -> dict[str, object]:
     _, codex_skills, gemini_skills, _ = resolve_home_dirs(raw_home)
     require(codex_skills.is_dir() and gemini_skills.is_dir(), 'Global skills not installed')
     receipt_path = codex_skills / RECEIPT_NAME
@@ -88,21 +86,22 @@ def verify_installation(raw_home: Path | str) -> dict[str, object]:
     req_keys = {'schema_version', 'mode', 'source_revision', 'source', 'skills', 'aliases', 'files'}
     require(isinstance(receipt, dict) and set(receipt) == req_keys and type(receipt['schema_version']) is int
             and receipt['schema_version'] == 1 and receipt['mode'] == 'global' and isinstance(receipt['source_revision'], str)
-            and bool(re.fullmatch(r'[0-9a-f]{40}', receipt['source_revision'])) and receipt['skills'] == list(ALL_SKILLS)
-            and receipt['aliases'] == EXPECTED_ALIASES, 'Invalid global receipt metadata')
+            and bool(re.fullmatch(r'[0-9a-f]{40}', receipt['source_revision'])) and isinstance(receipt['skills'], list) and bool(receipt['skills']), 'Invalid global receipt metadata')
+    active = tuple(n for n in ALL_SKILLS if n in receipt['skills']) if allow_subset else ALL_SKILLS
+    require(receipt['skills'] == list(active) and receipt['aliases'] == {f'.gemini/config/skills/{n}': f'.codex/skills/{n}' for n in active}, 'Invalid global receipt metadata')
     src, files_meta = receipt['source'], receipt['files']
     require(isinstance(src, dict) and set(src) == {'kind', 'location'} and src['kind'] == 'local'
             and isinstance(src['location'], str) and Path(src['location']).is_absolute()
             and '..' not in Path(src['location']).parts and isinstance(files_meta, dict) and bool(files_meta), 'Invalid receipt')
-    expected: dict[str, dict[str, tuple[str, int]]] = {n: {} for n in ALL_SKILLS}
+    expected: dict[str, dict[str, tuple[str, int]]] = {n: {} for n in active}
     for rel_key, desc in files_meta.items():
         parts = rel_key.split('/') if isinstance(rel_key, str) else []
-        require(len(parts) > 3 and parts[:2] == ['.codex', 'skills'] and parts[2] in ALL_SKILLS
+        require(len(parts) > 3 and parts[:2] == ['.codex', 'skills'] and parts[2] in active
                 and all(p not in ('', '.', '..') for p in parts) and isinstance(desc, dict) and set(desc) == {'sha256', 'mode'}
                 and isinstance(desc['sha256'], str) and bool(re.fullmatch(r'[0-9a-f]{64}', desc['sha256']))
                 and desc['mode'] in ('100644', '100755'), f'Invalid receipt file descriptor: {rel_key}')
         expected[parts[2]]['/'.join(parts[3:])] = (desc['sha256'], 0o755 if desc['mode'] == '100755' else 0o644)
-    for name in ALL_SKILLS:
+    for name in active:
         sdir, alias = codex_skills / name, gemini_skills / name
         require('SKILL.md' in expected[name] and os.path.lexists(sdir) and not sdir.is_symlink() and sdir.is_dir(), f'Missing {sdir}')
         actual, actual_dirs = {}, set()
@@ -124,8 +123,10 @@ def install_or_update(mode: str, raw_home: Path | str, raw_source: Path | str | 
     home, codex_skills, gemini_skills, parents = resolve_home_dirs(raw_home)
     receipt_path, prev_rev = codex_skills / RECEIPT_NAME, None
     if mode == 'update':
-        current = verify_installation(home)
+        current = verify_installation(home, allow_subset=True)
         prev_rev = current['source_revision']
+        conflicts = [str(p) for n in ALL_SKILLS if n not in current['skills'] for p in (codex_skills / n, gemini_skills / n) if os.path.lexists(p)]  # type: ignore[operator]
+        require(not conflicts, f'Refusing pre-existing unmanaged targets: {", ".join(conflicts)}')
         source, rev, bundles = read_source_payload(raw_source or current['source']['location'], home)  # type: ignore[index]
     else:
         require(raw_source is not None, '--from is required for install')
@@ -165,7 +166,7 @@ def install_or_update(mode: str, raw_home: Path | str, raw_source: Path | str | 
     except Exception:
         for name in reversed(swapped):
             shutil.rmtree(codex_skills / name, ignore_errors=True)
-            if mode == 'install' and os.path.lexists(gemini_skills / name): (gemini_skills / name).unlink()
+            if name not in backed_up and os.path.lexists(gemini_skills / name): (gemini_skills / name).unlink()
         for name in reversed(backed_up):
             if (backups / name).exists(): os.replace(backups / name, codex_skills / name)
         if (backups / RECEIPT_NAME).exists(): os.replace(backups / RECEIPT_NAME, receipt_path)
