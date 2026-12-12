@@ -24,6 +24,8 @@ ALL_SKILLS = (
     'clean-prs',
     'one-gate',
     'ship-and-clean',
+    'audit-plan',
+    'auto-deliver-plan',
 )
 RECEIPT_REL = '.codex/skills/.project-agent-skills-global.json'
 
@@ -397,6 +399,46 @@ class GlobalSkillsTests(unittest.TestCase):
         git(self.source, 'commit', '-qm', 'Add unsupported gitlink')
         self.run_cli('install', '--from', str(self.source), '--home', str(self.home), expect_ok=False)
         self.assertEqual(snapshot_tree(self.home), {})
+
+    def test_update_upgrades_legacy_subset_receipt_to_full_ten_skill_catalog(self) -> None:
+        self.run_cli('install', '--from', str(self.source), '--home', str(self.home))
+        receipt_path = self.home / RECEIPT_REL
+        receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
+        legacy_skills = list(ALL_SKILLS[:-2])
+        for dropped in ALL_SKILLS[-2:]:
+            shutil.rmtree(self.home / '.codex/skills' / dropped)
+            (self.home / '.gemini/config/skills' / dropped).unlink()
+            receipt['aliases'].pop(f'.gemini/config/skills/{dropped}', None)
+        receipt['skills'] = legacy_skills
+        receipt['files'] = {k: v for k, v in receipt['files'].items() if k.split('/')[2] in legacy_skills}
+        receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        os.chmod(receipt_path, 0o600)
+
+        # check must reject incomplete 8-skill receipt against 10-skill catalog, while update upgrades cleanly.
+        self.run_cli('check', '--home', str(self.home), expect_ok=False)
+        before_legacy = snapshot_tree(self.home)
+
+        spec = importlib.util.spec_from_file_location('global_skills_mod_sub', SCRIPT)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        real_replace = os.replace
+        target_fail = str(self.home / '.codex/skills' / ALL_SKILLS[-1])
+
+        def fail_on_tenth_skill(src, dst):
+            if str(dst) == target_fail:
+                raise OSError('simulated failure after 9th new skill alias created')
+            return real_replace(src, dst)
+
+        with mock.patch.object(mod.os, 'replace', side_effect=fail_on_tenth_skill):
+            self.assertNotEqual(mod.main(['update', '--from', str(self.source), '--home', str(self.home)]), 0)
+        self.assertEqual(snapshot_tree(self.home), before_legacy)
+
+        upd = json.loads(self.run_cli('update', '--from', str(self.source), '--home', str(self.home)).stdout)
+        self.assertEqual(upd['skills'], len(ALL_SKILLS))
+        chk = json.loads(self.run_cli('check', '--home', str(self.home)).stdout)
+        self.assertEqual(chk['status'], 'verified')
+        self.assertEqual(chk['skills'], len(ALL_SKILLS))
 
 
 if __name__ == '__main__':
